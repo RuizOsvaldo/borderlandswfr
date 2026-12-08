@@ -1,12 +1,14 @@
 /* Borderlands WFR Training fundraising page.
-   Loads data/config.json, data/orgs.json and the published "By Org" CSV,
-   then draws the totals, the organization blocks and the progress bars.
+   Loads data/config.json, data/orgs.json, data/news.json and the published
+   "By Org" CSV, then draws the news row, the totals, the organization blocks
+   and the progress bars.
    No libraries, no build step. */
 
 "use strict";
 
 const CONFIG_URL = "data/config.json";
 const ORGS_URL = "data/orgs.json";
+const NEWS_URL = "data/news.json";
 
 const FALLBACK_TEXT = "Progress totals are not available right now.";
 const NO_LINK_TEXT = "Donation link coming soon.";
@@ -16,6 +18,11 @@ const NEW_TAB = " (opens in a new tab)";
 const REQUIRED_COLUMNS = ["Organization", "Participants", "Goal", "Raised", "Donate link", "Show on site"];
 
 const HEIGHT_MESSAGE = "borderlandswfr:height";
+
+// How fast the news row moves on its own, in pixels per second.
+const NEWS_SPEED = 30;
+// After a finger lets go of the news row, wait this long before it moves again.
+const NEWS_TOUCH_RESUME_MS = 3000;
 
 const wholeDollars = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -27,6 +34,14 @@ const exactDollars = new Intl.NumberFormat("en-US", {
   currency: "USD",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
+});
+// Dates are stored as YYYY-MM-DD and read as calendar dates, so the time zone
+// of the visitor never moves them a day.
+const newsDate = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
 });
 
 /* ---------- Formatting ---------- */
@@ -477,6 +492,212 @@ function checkVolunteerCounts(config, totalRow) {
   }
 }
 
+/* ---------- In the news ---------- */
+
+// "2026-09-21" becomes "September 21, 2026". Anything else returns null.
+function formatNewsDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value == null ? "" : value).trim());
+  if (!m) return null;
+  const date = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  if (date.getUTCMonth() !== Number(m[2]) - 1) return null;
+  return newsDate.format(date);
+}
+
+function readArticles(data) {
+  const list = data && Array.isArray(data.articles) ? data.articles : [];
+  const text = (v) => (typeof v === "string" ? v.trim() : "");
+  const articles = [];
+  list.forEach((a, i) => {
+    const outlet = text(a && a.outlet);
+    const headline = text(a && a.headline);
+    const url = safeUrl(a && a.url);
+    if (!outlet || !headline || !url) {
+      console.error(`Article ${i + 1} in data/news.json was skipped. It needs an outlet, a headline and a url starting with https://.`);
+      return;
+    }
+    const date = formatNewsDate(a.date);
+    if (!date) console.warn(`Article ${i + 1} in data/news.json has no date in YYYY-MM-DD form, so none is shown.`);
+    articles.push({ outlet, headline, url, isoDate: date ? a.date.trim() : null, date });
+  });
+  return articles;
+}
+
+function newsCard(article) {
+  return el("li", { class: "news-card" }, [
+    el("p", { class: "news-outlet", text: article.outlet }),
+    article.date ? el("p", { class: "news-date" }, el("time", { datetime: article.isoDate, text: article.date })) : null,
+    el("h3", { class: "news-headline", text: article.headline }),
+    el("a", { href: article.url, class: "news-link", target: "_blank", rel: "noopener noreferrer" }, [
+      "Read the article",
+      el("span", { class: "visually-hidden", text: `: ${article.headline}, ${article.outlet}${NEW_TAB}` }),
+    ]),
+  ]);
+}
+
+function renderNews(data) {
+  const section = document.getElementById("news");
+  const track = document.getElementById("news-track");
+  const articles = readArticles(data);
+  if (articles.length === 0) return;
+  track.replaceChildren(...articles.map(newsCard));
+  section.hidden = false;
+  newsScroller(section, document.getElementById("news-viewport"), track, document.getElementById("news-toggle"));
+}
+
+// Moves the news row slowly to the left and loops it. A copy of the cards
+// follows the real ones; when the real set has scrolled fully out of view the
+// row jumps back by exactly one set, which looks seamless. The copy is hidden
+// from screen readers and keyboards.
+// The row stops while the mouse is over it, while a card has keyboard focus,
+// while a finger is on it (and a few seconds after), while it is off screen,
+// and when the visitor presses Pause. With prefers-reduced-motion it never
+// moves on its own and the Pause button is hidden.
+function newsScroller(section, viewport, track, button) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const originals = Array.from(track.children);
+  const state = { paused: false, hover: false, focus: false, touch: false, onScreen: true };
+  let copies = [];
+  let setWidth = 0;
+  let pos = 0;
+  let last = 0;
+  let frame = 0;
+  let fingerDown = false;
+  let touchTimer = 0;
+  let lastWidth = 0;
+
+  const moving = () =>
+    setWidth > 0 && !state.paused && !state.hover && !state.focus && !state.touch && state.onScreen;
+
+  function setLabel() {
+    button.replaceChildren(state.paused ? "Play" : "Pause", el("span", { class: "visually-hidden", text: " scrolling news" }));
+  }
+
+  function step(now) {
+    frame = 0;
+    if (!moving()) return;
+    const dt = last ? Math.min(now - last, 100) : 0;
+    last = now;
+    pos += (NEWS_SPEED * dt) / 1000;
+    if (pos >= setWidth) pos -= setWidth;
+    viewport.scrollLeft = pos;
+    frame = requestAnimationFrame(step);
+  }
+
+  function update() {
+    setLabel();
+    if (moving()) {
+      if (frame) return;
+      // Start from wherever the row is now, for example after a swipe.
+      pos = viewport.scrollLeft;
+      if (pos >= setWidth) {
+        pos -= setWidth;
+        viewport.scrollLeft = pos;
+      }
+      last = 0;
+      frame = requestAnimationFrame(step);
+    } else if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+
+  function setMode() {
+    if (frame) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    copies.forEach((c) => c.remove());
+    copies = [];
+    setWidth = 0;
+    // Move only when there is more to see than fits.
+    const animate = !reduce.matches && viewport.scrollWidth > viewport.clientWidth + 1;
+    section.classList.toggle("news--auto", animate);
+    button.hidden = !animate;
+    if (animate) {
+      copies = originals.map((card) => {
+        const copy = card.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        copy.setAttribute("inert", "");
+        return copy;
+      });
+      track.append(...copies);
+      setWidth = copies[0].offsetLeft - originals[0].offsetLeft;
+    }
+    update();
+  }
+
+  button.addEventListener("click", () => {
+    state.paused = !state.paused;
+    update();
+  });
+
+  viewport.addEventListener("pointerenter", (e) => {
+    if (e.pointerType === "touch") return;
+    state.hover = true;
+    update();
+  });
+  viewport.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "touch") return;
+    state.hover = false;
+    update();
+  });
+
+  viewport.addEventListener("focusin", () => {
+    state.focus = true;
+    update();
+  });
+  viewport.addEventListener("focusout", (e) => {
+    if (viewport.contains(e.relatedTarget)) return;
+    state.focus = false;
+    update();
+  });
+
+  const resumeLater = () => {
+    clearTimeout(touchTimer);
+    touchTimer = setTimeout(() => {
+      state.touch = false;
+      update();
+    }, NEWS_TOUCH_RESUME_MS);
+  };
+  viewport.addEventListener("touchstart", () => {
+    fingerDown = true;
+    clearTimeout(touchTimer);
+    state.touch = true;
+    update();
+  }, { passive: true });
+  const fingerUp = () => {
+    fingerDown = false;
+    resumeLater();
+  };
+  viewport.addEventListener("touchend", fingerUp, { passive: true });
+  viewport.addEventListener("touchcancel", fingerUp, { passive: true });
+  // A swipe keeps gliding after the finger lifts. Wait until it settles.
+  viewport.addEventListener("scroll", () => {
+    if (state.touch && !fingerDown) resumeLater();
+  }, { passive: true });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      state.onScreen = entries[entries.length - 1].isIntersecting;
+      update();
+    }).observe(viewport);
+  }
+
+  // Rebuild when the row changes width (phone turned, window resized).
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      const width = viewport.clientWidth;
+      if (width === lastWidth) return;
+      lastWidth = width;
+      setMode();
+    }).observe(viewport);
+  }
+
+  reduce.addEventListener("change", setMode);
+  lastWidth = viewport.clientWidth;
+  setMode();
+}
+
 /* ---------- Embedding ---------- */
 
 // When the page runs inside a partner's iframe, tell the parent page how tall it is.
@@ -503,7 +724,17 @@ function reportHeight() {
 async function main() {
   reportHeight();
 
-  const [configResult, orgsResult] = await Promise.allSettled([fetchJson(CONFIG_URL), fetchJson(ORGS_URL)]);
+  const [configResult, orgsResult, newsResult] = await Promise.allSettled([
+    fetchJson(CONFIG_URL),
+    fetchJson(ORGS_URL),
+    fetchJson(NEWS_URL),
+  ]);
+
+  if (newsResult.status === "fulfilled") {
+    renderNews(newsResult.value);
+  } else {
+    console.error("Could not load data/news.json.", newsResult.reason);
+  }
 
   let config = null;
   if (configResult.status === "fulfilled") {

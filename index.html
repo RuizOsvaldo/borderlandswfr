@@ -23,6 +23,17 @@
           <p class="hero-now">This year, <span data-sheet="participants">50</span> volunteers have registered so far: <span data-config="volunteers.recertifying" data-sheet="recert">27</span> recertifying and <span data-config="volunteers.newCertification" data-sheet="newCert">23</span> getting certified for the first time. Their training costs <span data-sheet="fullCost" data-format="whole">$28,939</span>. Each volunteer pays <span data-config="participantShare" data-format="money">$100</span> toward their own seat, so <span data-sheet="goal" data-format="whole">$23,939</span> is left to raise for them. Each organization is raising money for its own volunteers.</p>
         </div>
 
+        <!-- Filled from data/news.json by app.js. Stays hidden if that file has no articles. -->
+        <section class="news" id="news" aria-labelledby="news-heading" hidden>
+          <div class="news-head">
+            <h2 id="news-heading">In the news</h2>
+            <button type="button" class="button button--outline button--small news-toggle" id="news-toggle" hidden>Pause</button>
+          </div>
+          <div class="news-viewport" id="news-viewport">
+            <ul class="news-track" id="news-track"></ul>
+          </div>
+        </section>
+
         <section class="funding" aria-labelledby="total-heading">
           <h2 id="total-heading">Combined progress</h2>
           <div id="total-progress" aria-live="polite">

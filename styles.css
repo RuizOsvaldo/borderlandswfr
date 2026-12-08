@@ -65,6 +65,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -155,6 +159,22 @@ a:focus-visible {
   border-radius: 50px;
 }
 
+button.button {
+  cursor: pointer;
+}
+
+button.button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.button--small {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-width: 1px;
+  font-size: 0.72rem;
+}
+
 /* White outline button for the dark hero, like the borderangels.org menu */
 .button--outline {
   background: transparent;
@@ -229,6 +249,7 @@ a:focus-visible {
   margin: 0 auto;
   padding: 0 20px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 32px;
   align-items: center;
 }
@@ -262,7 +283,8 @@ a:focus-visible {
   background: rgba(17, 17, 17, 0.74);
 }
 
-.funding h2 {
+.funding h2,
+.news h2 {
   margin: 0 0 6px;
   font-family: var(--body-font);
   font-size: 1.05rem;
@@ -308,6 +330,102 @@ a:focus-visible {
 
 .funding .button {
   margin-top: 20px;
+}
+
+/* ---------- In the news: one row of article cards ---------- */
+
+.news {
+  min-width: 0;
+}
+
+.news-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.news h2 {
+  margin: 0;
+}
+
+/* The row scrolls sideways under a finger or trackpad. app.js moves it slowly
+   on its own and loops it, unless the visitor asks for less motion. */
+.news-viewport {
+  /* Keeps the hidden "(opens in a new tab)" text inside the row. Without it
+     that text sits outside the scroll area and makes the page too wide. */
+  position: relative;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+}
+
+/* While it moves on its own: no snapping (it would fight the motion) and no
+   scrollbar (its thumb would jump back at each loop). */
+.news--auto .news-viewport {
+  scroll-snap-type: none;
+  scrollbar-width: none;
+}
+
+.news--auto .news-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.news-track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+}
+
+.news-card {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius);
+  background: rgba(17, 17, 17, 0.74);
+  scroll-snap-align: start;
+}
+
+.news-outlet {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.news-date {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: #dcdcdc;
+}
+
+.news-headline {
+  margin: 12px 0 16px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+.news-link {
+  margin-top: auto;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.news-link:hover {
+  color: #ffffff;
 }
 
 /* ---------- Sections ---------- */
@@ -627,8 +745,24 @@ noscript .container {
    1000px, where one column reads better. */
 @media (min-width: 1000px) {
   .hero-inner {
-    grid-template-columns: 1.15fr 1fr;
-    gap: 56px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      "copy funding"
+      "news funding";
+    column-gap: 56px;
+    row-gap: 40px;
+  }
+
+  .hero-copy {
+    grid-area: copy;
+  }
+
+  .news {
+    grid-area: news;
+  }
+
+  .funding {
+    grid-area: funding;
   }
 
   .hero h1 {

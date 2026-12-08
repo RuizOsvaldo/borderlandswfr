@@ -1,0 +1,48 @@
+{
+  "_howToEdit": [
+    "Articles show in the In the news row in the order listed here.",
+    "Each article needs: outlet, headline, date and url.",
+    "headline: copy it exactly as it appears at the top of the article page. Do not add any other text from the article, and do not add article images.",
+    "date: the publish date printed on the article, written as YYYY-MM-DD. For example, 2026-09-21 shows as September 21, 2026.",
+    "url: the full article address. It must start with https://",
+    "To remove an article, delete its block from { to }. Make sure there is a comma between blocks and none after the last one."
+  ],
+  "articles": [
+    {
+      "outlet": "MIT Technology Review",
+      "headline": "She died at the San Diego border. A surveillance camera was in plain sight",
+      "date": "2026-09-21",
+      "url": "https://www.technologyreview.com/2026/09/21/1144170/border-towers-surveillance-feature/"
+    },
+    {
+      "outlet": "Times of San Diego",
+      "headline": "Three Found Dead in Separate Border Crossing Incidents, U.S. Border Patrol Reports",
+      "date": "2025-03-20",
+      "url": "https://timesofsandiego.com/crime/2025/03/20/three-found-dead-in-separate-border-crossing-incidents-u-s-border-patrol-reports/"
+    },
+    {
+      "outlet": "AZFamily",
+      "headline": "Arizona group reports 12 migrant remains found as water stations close",
+      "date": "2026-11-12",
+      "url": "https://www.azfamily.com/2026/11/13/arizona-group-reports-12-migrant-remains-found-water-stations-close/"
+    },
+    {
+      "outlet": "KJZZ",
+      "headline": "Report shows July was the deadliest month in 2 years along Arizona-Mexico border",
+      "date": "2026-08-17",
+      "url": "https://www.kjzz.org/fronteras-desk/2026-08-17/report-shows-july-was-the-deadliest-month-in-2-years-along-arizona-mexico-border"
+    },
+    {
+      "outlet": "Cronkite News",
+      "headline": "Fewer migrants are crossing the Mexico-Arizona border, but the migrant death toll remains high",
+      "date": "2026-10-19",
+      "url": "https://cronkitenews.azpbs.org/2026/10/19/arizona-mexico-border-migrant-deaths/"
+    },
+    {
+      "outlet": "The Texas Tribune",
+      "headline": "After El Paso joined Abbott’s border crackdown, the number of dead migrants in the New Mexico desert surged",
+      "date": "2025-06-16",
+      "url": "https://www.texastribune.org/2025/06/16/texas-operation-lone-star-border-el-paso-deaths-migrants-new-mexico/"
+    }
+  ]
+}

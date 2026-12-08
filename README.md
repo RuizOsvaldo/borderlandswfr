@@ -40,6 +40,7 @@ Values can stay formatted the way the sheet shows them (`$10,569.02`, `-` for ze
 |---|---|
 | Title, program description, section headings, questions and answers, footer line | `index.html` |
 | An organization's description, website, or link text | `data/orgs.json` |
+| The articles under "In the news" | `data/news.json` |
 | Seat costs, the amount each volunteer pays, the volunteer counts in the description, contact email | `data/config.json` |
 
 Writing rules for this page: short, plain sentences. No em dashes, emojis, or exclamation points. Don't name or picture volunteers or migrants.
@@ -53,6 +54,21 @@ You can edit these files right on GitHub: open the file, click the pencil icon, 
 3. To go back to a plain dark background, set it to `""`.
 
 Only use photos you have permission to use. A dark layer goes over the photo so the white text stays readable. The photo stays still while the page scrolls over it. It scrolls normally for visitors who have asked their device for less motion, and inside partner iframes.
+
+The top edge of the photo lines up with the top of the page. To show the middle of the photo instead, change `background-position: center top;` to `background-position: center;` in the `.hero-bg` rule in `styles.css`.
+
+## Add or change an article under "In the news"
+
+Articles live in `data/news.json` and show in the order listed. Each one needs:
+
+- `outlet`: the publication's name.
+- `headline`: copied exactly as it appears at the top of the article page.
+- `date`: the publish date printed on the article, written `YYYY-MM-DD`.
+- `url`: the full article address, starting with `https://`.
+
+Show the headline only. Don't copy any other text or images from the article.
+
+The row moves slowly on its own and loops. It stops while someone hovers over it, tabs into it, or touches it, and visitors can press Pause. For visitors who have asked their device for less motion, it doesn't move; they scroll or swipe it themselves. If `data/news.json` has no articles, the section is hidden.
 
 ## Add an organization
 
@@ -115,6 +131,7 @@ index.html        the page
 styles.css        layout and colors
 app.js            reads the data and draws the page
 data/orgs.json    organizations: names, links, logos, descriptions, sources
+data/news.json    articles under "In the news": outlet, headline, date, link
 data/config.json  sheet link, seat costs, volunteer counts, contact email
 assets/logos/     organization logos
 assets/photos/    photos (set the one at the top in data/config.json)
