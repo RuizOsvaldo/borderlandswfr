@@ -5,6 +5,7 @@
     "fundraiser: true puts the organization in the progress grid; false puts it under 'Also part of the coalition'. When the sheet loads, its 'Show on site' column decides instead. This value is only used if the sheet can't be reached.",
     "listOnly: true means the organization only appears by name in the 'Volunteers training this year come from' list, with no logo or description. Every entry in this file appears in that list, and the number of entries is the organization count in the total box.",
     "website: the link for the name. linkText is optional; leave it out to show \"Visit [name]'s website\". Use null if there is no confirmed official website; the name then shows without a link.",
+    "attending: how many of its members are attending this year. Shown under the description. The sheet's Participants column replaces it whenever the sheet loads, so this number only shows if the sheet can't be reached. Use 0 to show no line.",
     "logo: path to the file in assets/logos, or null to show the name in plain type.",
     "logoBackground: optional. Only for a logo that is white or very light, so it stays visible.",
     "sources: where the logo, description and website came from. Not shown on the page."
@@ -13,6 +14,7 @@
     {
       "name": "No More Deaths",
       "fundraiser": true,
+      "attending": 21,
       "website": "https://nomoredeaths.org",
       "logo": "assets/logos/no-more-deaths.png",
       "description": "No More Deaths is a volunteer humanitarian group based in southern Arizona. Volunteers spend time in the desert year-round, leaving water, food, and supplies on remote trails and giving first aid to people who need it.",
@@ -24,6 +26,7 @@
     {
       "name": "Borderlands Relief Collective",
       "fundraiser": true,
+      "attending": 12,
       "website": "https://www.instagram.com/borderlandsreliefcollective/",
       "linkText": "Visit Borderlands Relief Collective on Instagram",
       "logo": null,
@@ -36,6 +39,7 @@
     {
       "name": "Border Angels",
       "fundraiser": true,
+      "attending": 10,
       "website": "https://www.borderangels.org",
       "logo": "assets/logos/border-angels.png",
       "logoBackground": "#1f2421",
@@ -48,6 +52,7 @@
     {
       "name": "Ajo Samaritans",
       "fundraiser": true,
+      "attending": 3,
       "website": "https://www.ajosamaritans.com",
       "logo": "assets/logos/ajo-samaritans.jpg",
       "description": "Ajo Samaritans is a volunteer group in Ajo, Arizona, started in 2012. Members drop water on desert routes around town and hold community meetings about conditions on the border.",
@@ -59,6 +64,7 @@
     {
       "name": "Humane Borders",
       "fundraiser": false,
+      "attending": 0,
       "website": "https://www.humaneborders.org",
       "logo": "assets/logos/humane-borders.png",
       "description": "Humane Borders has kept water stations in the Sonoran Desert since 2000. Volunteers fill blue barrels along routes people walk, with permission from landowners, and the water is there for anyone who needs it.",
@@ -70,6 +76,7 @@
     {
       "name": "Salvavision",
       "fundraiser": false,
+      "attending": 0,
       "website": "https://www.salvavision.org",
       "logo": "assets/logos/salvavision.png",
       "description": "Salvavision is a nonprofit in Tucson that helps migrant families build stable lives after they arrive. It offers housing help, case management, basic supplies, and support for families affected by immigration detention.",

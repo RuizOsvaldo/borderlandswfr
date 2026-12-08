@@ -29,6 +29,7 @@ If the sheet has no row named exactly `Total`, the total box shows "Progress tot
 **Each organization's box** uses its own row:
 
 - **Goal** and **Raised** for the progress bar.
+- **Participants** for the line under the description ("21 members are attending this year's training."). No line shows when it's 0. If the sheet can't be read, the `attending` number in `data/orgs.json` shows instead, so update those now and then. The browser console notes any that don't match the sheet.
 - **Donate link** is where the "Donate to [Org]" button goes. It must start with `https://`. If it's blank or doesn't start with `https://`, the page shows "Donation link coming soon." instead of a button.
 - **Show on site** set to `TRUE` gives the organization a progress block. `FALSE` leaves it out.
 

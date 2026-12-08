@@ -181,6 +181,9 @@ function readSheet(text) {
   return {
     shown: records.filter((r) => r.name && r.show && !isTotal(r)),
     totalRow: records.find(isTotal) || null,
+    // Members attending, by organization name, from the Participants column.
+    // Includes rows not shown on the site, so partner blocks get their count too.
+    attending: new Map(records.filter((r) => r.name && !isTotal(r)).map((r) => [r.name, r.participants])),
   };
 }
 
@@ -389,7 +392,16 @@ function logoBox(org) {
   return box;
 }
 
-function aboutBlock(org, headingId) {
+// "21 members are attending this year’s training." Left out when the count is 0 or unknown.
+function attendingLine(count) {
+  if (!Number.isInteger(count) || count <= 0) return null;
+  return el("p", { class: "org-attending" }, [
+    el("strong", { text: String(count) }),
+    ` ${plural(count, "member", "members")} ${count === 1 ? "is" : "are"} attending this year’s training.`,
+  ]);
+}
+
+function aboutBlock(org, headingId, attending) {
   const website = safeUrl(org.website);
   if (org.website && !website) console.warn(`Website for "${org.name}" is not an https link: ${org.website}`);
   return el("div", { class: "org-about" }, [
@@ -397,6 +409,7 @@ function aboutBlock(org, headingId) {
     el("div", { class: "org-text" }, [
       el("h3", { id: headingId, text: org.name }),
       org.description ? el("p", { text: org.description }) : null,
+      attendingLine(attending),
       website ? externalLink(website, org.linkText || `Visit ${possessive(org.name)} website`) : null,
     ]),
   ]);
@@ -430,10 +443,10 @@ function progressBlock(org, row) {
   return block;
 }
 
-function orgCard(org, row, withProgress) {
+function orgCardOf(org, row, withProgress, attending) {
   const id = "org-" + slug(org.name);
   return el("article", { class: withProgress ? "org" : "org partner", "aria-labelledby": id }, [
-    aboutBlock(org, id),
+    aboutBlock(org, id, attending),
     withProgress ? progressBlock(org, row) : null,
   ]);
 }
@@ -442,12 +455,16 @@ function orgCard(org, row, withProgress) {
 // Sheet failed: the "fundraiser" flag in orgs.json decides, so the layout stays right.
 // listOnly organizations only appear in the name list, unless the sheet shows them;
 // then they get a progress block with their name and website, but no logo or description.
-function renderOrgs(orgs, rows) {
+// Members attending come from the sheet's Participants column when the sheet loads
+// (attending is its Map by name), and from "attending" in orgs.json when it doesn't.
+function renderOrgs(orgs, rows, attending) {
   const grid = document.getElementById("org-grid");
   const partnerGrid = document.getElementById("partner-grid");
   const fundraisers = [];
   const partners = [];
   const nameAndLinkOnly = (org) => ({ name: org.name, website: org.website, linkText: org.linkText });
+  const countFor = (org) => (attending ? attending.get(org.name) : org.attending);
+  const orgCard = (org, row, withProgress) => orgCardOf(org, row, withProgress, countFor(org));
 
   if (rows) {
     const byName = new Map(rows.map((r) => [r.name, r]));
@@ -478,6 +495,18 @@ function renderOrgs(orgs, rows) {
 
   partnerGrid.replaceChildren(...partners);
   document.getElementById("partners").hidden = partners.length === 0;
+}
+
+// Each organization's "attending" in orgs.json is only shown when the sheet can't be read.
+// Warn if it drifts from the sheet's Participants column, so it stays a good fallback.
+function checkAttending(orgs, attending) {
+  if (!attending) return;
+  for (const org of orgs) {
+    if (org.attending == null || !attending.has(org.name)) continue;
+    if (attending.get(org.name) !== org.attending) {
+      console.warn(`orgs.json says ${org.attending} attending for "${org.name}", but the sheet says ${attending.get(org.name)}.`);
+    }
+  }
 }
 
 // The description's volunteer counts come from config.json. Warn if they drift from the sheet.
@@ -769,7 +798,8 @@ async function main() {
 
   applySheetTotals(sheet && sheet.totalRow);
   renderTotal(sheet, config, orgs.length);
-  renderOrgs(orgs, rows);
+  checkAttending(orgs, sheet && sheet.attending);
+  renderOrgs(orgs, rows, sheet ? sheet.attending : null);
   renderOrgList(orgs);
   fillBars();
 }
