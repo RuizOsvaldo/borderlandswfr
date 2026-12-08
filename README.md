@@ -56,7 +56,7 @@ You can edit these files right on GitHub: open the file, click the pencil icon, 
 
 Only use photos you have permission to use. A dark layer goes over the photo so the white text stays readable. The photo stays still while the page scrolls over it. It scrolls normally for visitors who have asked their device for less motion, and inside partner iframes.
 
-The top edge of the photo lines up with the top of the page. To show the middle of the photo instead, change `background-position: center top;` to `background-position: center;` in the `.hero-bg` rule in `styles.css`.
+The photo at the top is `hero.jpg`, the bottom half of the original hiking photo. Its bottom edge always shows; on wide screens a little is cut from its top. The full photo is saved as `assets/photos/hero-full.jpg`; to use it instead, set `heroPhoto` to `"assets/photos/hero-full.jpg"`. To show a different part of a photo, crop the file itself: on phones the photo fills the screen top to bottom, so the whole height of the file always shows.
 
 ## Add or change an article under "In the news"
 
@@ -135,7 +135,7 @@ data/orgs.json    organizations: names, links, logos, descriptions, sources
 data/news.json    articles under "In the news": outlet, headline, date, link
 data/config.json  sheet link, seat costs, volunteer counts, contact email
 assets/logos/     organization logos
-assets/photos/    photos (set the one at the top in data/config.json)
+assets/photos/    photos (set the one at the top in data/config.json; hero-full.jpg is the uncropped original, not loaded)
 assets/fonts/     Montserrat and Lato, served from this site (SIL Open Font License)
 embed.html        code partners paste into their sites
 ```

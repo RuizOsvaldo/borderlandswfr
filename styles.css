@@ -210,10 +210,8 @@ button.button:focus-visible {
   z-index: -1;
   pointer-events: none;
   background-color: var(--ink);
-  /* Top edge of the photo starts at the top of the page, so the sky and
-     ridgeline sit behind the heading. Change "top" to "center" to show the
-     middle of the photo instead. */
-  background-position: center top;
+  /* The bottom edge of the photo always shows; any extra height is cut from the top. */
+  background-position: center bottom;
   background-size: cover;
   background-repeat: no-repeat;
 }
