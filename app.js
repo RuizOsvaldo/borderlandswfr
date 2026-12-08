@@ -150,8 +150,10 @@ function readSheet(text) {
     const name = get("Organization");
     return {
       name,
-      recert: parseAmount(get("Recert"), name, "Recert"),
-      newCert: parseAmount(get("Hybrid WFR"), name, "Hybrid WFR"),
+      // Optional columns are null when the sheet doesn't have them, so the page keeps its own text.
+      recert: header.includes("Recert") ? parseAmount(get("Recert"), name, "Recert") : null,
+      newCert: header.includes("Hybrid WFR") ? parseAmount(get("Hybrid WFR"), name, "Hybrid WFR") : null,
+      fullCost: header.includes("Full cost") ? parseAmount(get("Full cost"), name, "Full cost") : null,
       participants: parseAmount(get("Participants"), name, "Participants"),
       goal: parseAmount(get("Goal"), name, "Goal"),
       raised: parseAmount(get("Raised"), name, "Raised"),
@@ -244,6 +246,19 @@ function applyConfig(config) {
     if (node.tagName === "A" && node.dataset.config === "contactEmail") {
       node.href = "mailto:" + value;
     }
+  });
+}
+
+// Fills the description's current numbers from the sheet's "Total" row:
+// registrants (Participants), recertifying (Recert), new (Hybrid WFR),
+// full cost (Full cost) and what is left to raise after each volunteer's
+// share (Goal). If the sheet can't be read, the numbers written in index.html stay.
+function applySheetTotals(totalRow) {
+  if (!totalRow) return;
+  document.querySelectorAll("[data-sheet]").forEach((node) => {
+    const value = totalRow[node.dataset.sheet];
+    if (value == null || !Number.isFinite(value)) return;
+    node.textContent = node.dataset.format === "whole" ? wholeDollars.format(value) : String(Math.round(value));
   });
 }
 
@@ -452,7 +467,7 @@ function renderOrgs(orgs, rows) {
 
 // The description's volunteer counts come from config.json. Warn if they drift from the sheet.
 function checkVolunteerCounts(config, totalRow) {
-  if (!config || !config.volunteers || !totalRow) return;
+  if (!config || !config.volunteers || !totalRow || totalRow.recert == null || totalRow.newCert == null) return;
   const { recertifying, newCertification } = config.volunteers;
   if (totalRow.recert !== recertifying || totalRow.newCert !== newCertification) {
     console.warn(
@@ -521,6 +536,7 @@ async function main() {
     rows = null;
   }
 
+  applySheetTotals(sheet && sheet.totalRow);
   renderTotal(sheet, config, orgs.length);
   renderOrgs(orgs, rows);
   renderOrgList(orgs);

@@ -22,6 +22,8 @@ The page reads the "By Org" tab of the committee's Google Sheet each time someon
 - The volunteer count is the **Participants** value in the row named **Total**.
 - The organization count is the number of organizations in `data/orgs.json`, which is the same list shown under "Volunteers training this year come from".
 
+**The description at the top** also reads the row named **Total**: the number registered (**Participants**), how many are recertifying (**Recert**) and new (**Hybrid WFR**), the full cost (**Full cost**), and what is left to raise after each volunteer's $100 (**Goal**). If the sheet can't be read, the numbers written in `index.html` show instead, so update those now and then.
+
 If the sheet has no row named exactly `Total`, the total box shows "Progress totals are not available right now." The organization boxes keep working.
 
 **Each organization's box** uses its own row:

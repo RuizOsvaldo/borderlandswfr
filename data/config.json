@@ -4,7 +4,7 @@
     "totalGoal: the goal shown in the total box. The total raised and the volunteer count come from the row named Total in the sheet.",
     "fullEnrollment: the seat counts the total goal covers. They build the line under the total bar: recert volunteers recertifying and new volunteers getting certified for the first time.",
     "seatCost: the full price of one seat. participantShare: what each volunteer pays.",
-    "volunteers: the counts in the description. They should match the Total row in the sheet.",
+    "volunteers: backup counts for the description, used only if the sheet can't be read. When it loads, the description uses the sheet's Total row.",
     "contactEmail: shown in the footer.",
     "heroPhoto: the photo behind the title, for example assets/photos/hero.jpg. Leave it empty for a plain dark background."
   ],
