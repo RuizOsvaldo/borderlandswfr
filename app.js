@@ -247,6 +247,24 @@ function applyConfig(config) {
   });
 }
 
+// Puts the heroPhoto from config.json behind the title. Only plain paths
+// inside this site are accepted (for example assets/photos/hero.jpg).
+function applyHeroPhoto(config) {
+  const path = config && typeof config.heroPhoto === "string" ? config.heroPhoto.trim() : "";
+  if (!path) return;
+  if (!/^[\w./-]+$/.test(path) || path.includes("..")) {
+    console.warn(`heroPhoto in config.json should be a path like assets/photos/hero.jpg, not "${path}".`);
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    document.querySelector(".hero-bg").style.backgroundImage = `url("${path}")`;
+    document.querySelector(".hero").classList.add("has-photo");
+  };
+  img.onerror = () => console.warn(`The hero photo did not load: ${path}`);
+  img.src = path;
+}
+
 function renderTotal(rows) {
   const box = document.getElementById("total-progress");
   if (!rows) {
@@ -425,6 +443,7 @@ async function main() {
   if (configResult.status === "fulfilled") {
     config = configResult.value;
     applyConfig(config);
+    applyHeroPhoto(config);
   } else {
     console.error("Could not load data/config.json.", configResult.reason);
   }

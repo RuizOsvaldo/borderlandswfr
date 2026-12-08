@@ -34,6 +34,14 @@ Writing rules for this page: short, plain sentences. No em dashes, emojis, or ex
 
 You can edit these files right on GitHub: open the file, click the pencil icon, make the change, and click "Commit changes". The live page updates within a minute or two.
 
+## Add or change the photo at the top
+
+1. Save the photo in `assets/photos/` (about 1900px wide, under 400 KB, landscape).
+2. In `data/config.json`, set `heroPhoto` to its path, for example `"heroPhoto": "assets/photos/hero.jpg"`.
+3. To go back to a plain dark background, set it to `""`.
+
+Only use photos you have permission to use. A dark layer goes over the photo so the white text stays readable. The photo stays still while the page scrolls over it. It scrolls normally for visitors who have asked their device for less motion, and inside partner iframes.
+
 ## Add an organization
 
 1. Save its logo in `assets/logos/` (SVG if they have one, otherwise a PNG or JPG). Only use a logo the organization has approved.
@@ -93,8 +101,12 @@ app.js            reads the data and draws the page
 data/orgs.json    organizations: names, links, logos, descriptions, sources
 data/config.json  sheet link, seat costs, volunteer counts, contact email
 assets/logos/     organization logos
+assets/photos/    photos (set the one at the top in data/config.json)
+assets/fonts/     Montserrat and Lato, served from this site (SIL Open Font License)
 embed.html        code partners paste into their sites
 ```
+
+The look follows borderangels.org: Montserrat headings, Lato text and teal buttons. Border Angels' bright teal (#29af8a) is too light behind white text, so buttons and links use a darker teal (#1a7a60) and the bright one is used only on dark backgrounds.
 
 ## Moving the page later
 
