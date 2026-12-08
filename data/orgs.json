@@ -3,10 +3,11 @@
     "One entry per organization. The page shows them in this order.",
     "name: must match the Organization column in the sheet exactly.",
     "fundraiser: true puts the organization in the progress grid; false puts it under 'Also part of the coalition'. When the sheet loads, its 'Show on site' column decides instead. This value is only used if the sheet can't be reached.",
-    "website: the link under the description. linkText is optional; leave it out to show \"Visit [name]'s website\".",
+    "listOnly: true means the organization only appears by name in the 'Volunteers training this year come from' list, with no logo or description. Every entry in this file appears in that list, and the number of entries is the organization count in the total box.",
+    "website: the link for the name. linkText is optional; leave it out to show \"Visit [name]'s website\". Use null if there is no confirmed official website; the name then shows without a link.",
     "logo: path to the file in assets/logos, or null to show the name in plain type.",
     "logoBackground: optional. Only for a logo that is white or very light, so it stays visible.",
-    "sources: where the logo and description came from. Not shown on the page."
+    "sources: where the logo, description and website came from. Not shown on the page."
   ],
   "organizations": [
     {
@@ -75,6 +76,48 @@
       "sources": {
         "logo": "https://images.squarespace-cdn.com/content/v1/62e1d21491fa2557cb3d5dd6/0837fbde-7b6a-4e74-8c28-ee120e0e3412/NewBlue_SalvavisionLogo.png",
         "description": "https://salvavision.org/"
+      }
+    },
+    {
+      "name": "Tucson Samaritans",
+      "listOnly": true,
+      "website": "https://www.tucsonsamaritans.org",
+      "sources": {
+        "website": "https://www.tucsonsamaritans.org/"
+      }
+    },
+    {
+      "name": "Green Valley/Sahuarita Samaritans",
+      "listOnly": true,
+      "website": "https://www.gvs-samaritans.org",
+      "sources": {
+        "website": "https://www.gvs-samaritans.org/",
+        "note": "Site titled Green Valley-Sahuarita Samaritans and names Good Shepherd United Church of Christ. No other site found linking to it."
+      }
+    },
+    {
+      "name": "Mutual Aid Disaster Relief",
+      "listOnly": true,
+      "website": "https://mutualaiddisasterrelief.org",
+      "sources": {
+        "website": "https://mutualaiddisasterrelief.org/"
+      }
+    },
+    {
+      "name": "BorderLinks",
+      "listOnly": true,
+      "website": "https://www.borderlinks.org",
+      "sources": {
+        "website": "https://www.borderlinks.org/"
+      }
+    },
+    {
+      "name": "The Migrant Trail",
+      "listOnly": true,
+      "website": null,
+      "sources": {
+        "website": null,
+        "note": "No official website found. News coverage only."
       }
     }
   ]

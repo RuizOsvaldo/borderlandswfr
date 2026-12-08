@@ -1,4 +1,4 @@
-/* Border Worker WFR fundraising page.
+/* Borderlands WFR Training fundraising page.
    Loads data/config.json, data/orgs.json and the published "By Org" CSV,
    then draws the totals, the organization blocks and the progress bars.
    No libraries, no build step. */
@@ -265,29 +265,76 @@ function applyHeroPhoto(config) {
   img.src = path;
 }
 
-function renderTotal(rows) {
+// The total box uses the goal from config.json (totalGoal), and the raised amount
+// and volunteer count from the sheet's "Total" row. The organization count is the
+// number of organizations in orgs.json, the same list shown near the bottom of the page.
+function renderTotal(sheet, config, orgCount) {
   const box = document.getElementById("total-progress");
-  if (!rows) {
-    box.replaceChildren(el("p", { class: "unavailable", text: FALLBACK_TEXT }));
-    return;
-  }
-  const goal = rows.reduce((sum, r) => sum + r.goal, 0);
-  const raised = rows.reduce((sum, r) => sum + r.raised, 0);
-  const volunteers = rows.reduce((sum, r) => sum + r.participants, 0);
-  const orgCount = rows.length;
+  const unavailable = () => box.replaceChildren(el("p", { class: "unavailable", text: FALLBACK_TEXT }));
 
-  box.replaceChildren(
+  if (!sheet) return unavailable();
+  if (!sheet.totalRow) {
+    console.error('The sheet has no row named "Total", so the combined total can\'t be shown.');
+    return unavailable();
+  }
+  const goal = Number(config && config.totalGoal);
+  if (!Number.isFinite(goal) || goal <= 0) {
+    console.error("totalGoal in data/config.json is missing or not a positive number.");
+    return unavailable();
+  }
+
+  const raised = sheet.totalRow.raised;
+  const volunteers = sheet.totalRow.participants;
+  const who = `${volunteers} ${plural(volunteers, "volunteer", "volunteers")}`;
+  const from = orgCount > 0 ? ` from ${orgCount} ${plural(orgCount, "organization", "organizations")}` : "";
+
+  const parts = [
     el("p", {
       class: "total-amount",
       text: `${wholeDollars.format(raised)} raised of ${wholeDollars.format(goal)} needed`,
     }),
     progressBar(raised, goal, "Combined progress for all organizations", true),
+    goalLine(goal, config.fullEnrollment),
     el("p", { class: "pct", text: `${formatPercent(percentOf(raised, goal))} funded` }),
     el("p", {
       class: "total-meta",
-      text: `${volunteers} ${plural(volunteers, "volunteer", "volunteers")} from ${orgCount} ${plural(orgCount, "organization", "organizations")}.`,
+      text: `${who}${from} ${volunteers === 1 ? "is" : "are"} training this year.`,
+    }),
+  ];
+  box.replaceChildren(...parts.filter(Boolean));
+}
+
+// "Our goal of $33,668 covers full enrollment: 30 volunteers recertifying and
+// 30 getting certified for the first time." Built from totalGoal and fullEnrollment
+// in config.json. Left out, with a console note, if the counts are missing.
+function goalLine(goal, enrollment) {
+  const recert = Number(enrollment && enrollment.recert);
+  const fresh = Number(enrollment && enrollment.new);
+  if (!Number.isInteger(recert) || !Number.isInteger(fresh) || recert < 0 || fresh < 0) {
+    console.warn("fullEnrollment in data/config.json needs whole numbers for recert and new. Skipping the goal line.");
+    return null;
+  }
+  return el("p", {
+    class: "total-meta total-goal",
+    text:
+      `Our goal of ${wholeDollars.format(goal)} covers full enrollment: ` +
+      `${recert} ${plural(recert, "volunteer", "volunteers")} recertifying and ${fresh} getting certified for the first time.`,
+  });
+}
+
+// Every organization in orgs.json, by name, sorted A to Z (ignoring a leading "The").
+// Names link to the organization's website when one is confirmed.
+function renderOrgList(orgs) {
+  const list = document.getElementById("org-list");
+  const sortKey = (name) => name.replace(/^the\s+/i, "");
+  const sorted = [...orgs].sort((a, b) => sortKey(a.name).localeCompare(sortKey(b.name), "en", { sensitivity: "base" }));
+  list.replaceChildren(
+    ...sorted.map((org) => {
+      const website = safeUrl(org.website);
+      return el("li", {}, website ? externalLink(website, org.name) : org.name);
     })
   );
+  document.getElementById("org-list-section").hidden = sorted.length === 0;
 }
 
 function logoBox(org) {
@@ -363,20 +410,23 @@ function orgCard(org, row, withProgress) {
 
 // Sheet loaded: its "Show on site" column decides who gets a progress block.
 // Sheet failed: the "fundraiser" flag in orgs.json decides, so the layout stays right.
+// listOnly organizations only appear in the name list, unless the sheet shows them;
+// then they get a progress block with their name and website, but no logo or description.
 function renderOrgs(orgs, rows) {
   const grid = document.getElementById("org-grid");
   const partnerGrid = document.getElementById("partner-grid");
   const fundraisers = [];
   const partners = [];
+  const nameAndLinkOnly = (org) => ({ name: org.name, website: org.website, linkText: org.linkText });
 
   if (rows) {
     const byName = new Map(rows.map((r) => [r.name, r]));
     for (const org of orgs) {
       const row = byName.get(org.name);
       if (row) {
-        fundraisers.push(orgCard(org, row, true));
+        fundraisers.push(orgCard(org.listOnly ? nameAndLinkOnly(org) : org, row, true));
         byName.delete(org.name);
-      } else {
+      } else if (!org.listOnly) {
         partners.push(orgCard(org, null, false));
       }
     }
@@ -387,6 +437,7 @@ function renderOrgs(orgs, rows) {
     }
   } else {
     for (const org of orgs) {
+      if (org.listOnly) continue;
       if (org.fundraiser) fundraisers.push(orgCard(org, null, true));
       else partners.push(orgCard(org, null, false));
     }
@@ -455,19 +506,24 @@ async function main() {
     console.error("Could not load data/orgs.json.", orgsResult.reason);
   }
 
-  let rows = null;
+  let sheet = null;
   try {
     if (!config || !config.csvUrl) throw new Error("No csvUrl in data/config.json.");
-    const sheet = readSheet(await fetchText(config.csvUrl));
-    if (!sheet.shown.length) throw new Error('No rows in the sheet have "Show on site" set to TRUE.');
-    rows = sheet.shown;
+    sheet = readSheet(await fetchText(config.csvUrl));
     checkVolunteerCounts(config, sheet.totalRow);
   } catch (err) {
     console.error("Progress totals could not be loaded.", err);
   }
 
-  renderTotal(rows);
+  let rows = sheet ? sheet.shown : null;
+  if (rows && rows.length === 0) {
+    console.error('No rows in the sheet have "Show on site" set to TRUE.');
+    rows = null;
+  }
+
+  renderTotal(sheet, config, orgs.length);
   renderOrgs(orgs, rows);
+  renderOrgList(orgs);
   fillBars();
 }
 

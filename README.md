@@ -1,6 +1,6 @@
-# Border Worker WFR fundraising page
+# Borderlands WFR Training fundraising page
 
-One public page for the Border Worker Wilderness First Responder Program. It shows the combined total, each organization's progress, and links to each organization's own website and donation page. Partners embed the same page on their own sites, so every site shows the same numbers.
+One public page for Borderlands Wilderness First Responder Training. It shows the combined total, each organization's progress, and links to each organization's own website and donation page. Partners embed the same page on their own sites, so every site shows the same numbers.
 
 Live page: https://www.osvaldoruiz.com/borderlandswfr/
 
@@ -14,11 +14,21 @@ The page reads the "By Org" tab of the committee's Google Sheet each time someon
 2. Change the **Raised** number for the organization.
 3. That's it. The page picks up the new number the next time it loads. Google can take about 5 minutes to refresh the published copy.
 
-Other columns the page uses:
+**The combined total at the top** works like this:
 
-- **Goal** and **Participants** feed the totals.
+- The amount raised is the **Raised** value in the row named **Total**.
+- The goal is `totalGoal` in `data/config.json` (currently 33,668). Change it there.
+- The line under the bar ("Our goal of $33,668 covers full enrollment: 30 volunteers recertifying and 30 getting certified for the first time.") is built from `totalGoal` and `fullEnrollment` (`recert` and `new`) in `data/config.json`.
+- The volunteer count is the **Participants** value in the row named **Total**.
+- The organization count is the number of organizations in `data/orgs.json`, which is the same list shown under "Volunteers training this year come from".
+
+If the sheet has no row named exactly `Total`, the total box shows "Progress totals are not available right now." The organization boxes keep working.
+
+**Each organization's box** uses its own row:
+
+- **Goal** and **Raised** for the progress bar.
 - **Donate link** is where the "Donate to [Org]" button goes. It must start with `https://`. If it's blank or doesn't start with `https://`, the page shows "Donation link coming soon." instead of a button.
-- **Show on site** set to `TRUE` gives the organization a progress block and counts it in the total. `FALSE` leaves it out.
+- **Show on site** set to `TRUE` gives the organization a progress block. `FALSE` leaves it out.
 
 Values can stay formatted the way the sheet shows them (`$10,569.02`, `-` for zero, `TRUE` / `FALSE`).
 
@@ -44,11 +54,15 @@ Only use photos you have permission to use. A dark layer goes over the photo so 
 
 ## Add an organization
 
-1. Save its logo in `assets/logos/` (SVG if they have one, otherwise a PNG or JPG). Only use a logo the organization has approved.
+**To list it by name only** (no logo or description), add an entry to `data/orgs.json` with `"listOnly": true`, its name, and its website (or `null` if there is no confirmed official site). It appears in the "Volunteers training this year come from" list and counts toward the organization number in the total box.
+
+**To give it a full block with a logo and description:**
+
+1. Save its logo in `assets/logos/` (SVG if they have one, otherwise a PNG or JPG). Only use a logo and description the organization has approved.
 2. Add an entry to `data/orgs.json`. Copy an existing entry and change each field. The comments at the top of that file explain each one.
 3. In the sheet, add a row with the **exact same name** in the Organization column. Set **Show on site** to `TRUE` if they are fundraising this cycle.
 
-An organization in `orgs.json` that has no `TRUE` row in the sheet appears under "Also part of the coalition", with no progress bar or donate button.
+An organization in `orgs.json` that has no `TRUE` row in the sheet appears under "Also part of the coalition", with no progress bar or donate button. List-only organizations never get a block of their own, unless the sheet shows them with `TRUE`; then they get a progress block with just their name and website link.
 
 ## Remove an organization
 

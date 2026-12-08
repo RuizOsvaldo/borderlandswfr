@@ -1,4 +1,4 @@
-/* Border Worker WFR fundraising page
+/* Borderlands WFR Training fundraising page
    Look follows borderangels.org: a full-screen photo at the top that stays put
    while the page scrolls over it, Montserrat headings, Lato text, and teal
    buttons. Every text and color pair was checked for at least 4.5:1 contrast. */
@@ -190,7 +190,7 @@ a:focus-visible {
   z-index: -1;
   pointer-events: none;
   background-color: var(--ink);
-  background-position: center;
+  background-position: center 22%; /* favors the top of tall photos (sky and ridgeline) */
   background-size: cover;
   background-repeat: no-repeat;
 }
@@ -298,6 +298,11 @@ a:focus-visible {
   color: #dcdcdc;
 }
 
+/* The full-enrollment line sits right under the bar */
+.total-goal {
+  margin-top: 10px;
+}
+
 .funding .button {
   margin-top: 20px;
 }
@@ -311,10 +316,6 @@ a:focus-visible {
 
 .band--alt {
   background: var(--surface);
-}
-
-.faq {
-  background: var(--band);
 }
 
 .section-title {
@@ -485,6 +486,38 @@ a:focus-visible {
 
 .partner h3 {
   font-size: 0.92rem;
+}
+
+/* ---------- Every organization with volunteers training ---------- */
+
+.org-list-section .section-title {
+  margin-bottom: 20px;
+}
+
+.org-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  column-gap: 40px;
+}
+
+.org-list li {
+  break-inside: avoid;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 1.02rem;
+}
+
+@media (min-width: 600px) {
+  .org-list {
+    columns: 2;
+  }
+}
+
+@media (min-width: 1000px) {
+  .org-list {
+    columns: 3;
+  }
 }
 
 /* ---------- FAQ ---------- */
