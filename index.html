@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Border Worker Wilderness First Responder Program</title>
+  <meta name="description" content="Border aid organizations are raising money so their volunteers can take Wilderness First Responder training. See each organization's progress and give to the one you choose.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Border Worker Wilderness First Responder Program</h1>
+    </header>
+
+    <main>
+      <section class="box intro" aria-label="About the program">
+        <p>Volunteers from border aid organizations hike remote desert and mountain trails to leave water and supplies, often hours from medical help. Wilderness First Responder (WFR) training prepares them to respond when someone is hurt or in distress, whether it is a person they find on the trail or someone on their own team.</p>
+        <p>The training is taught by NOLS. This year, <span data-config="volunteers.recertifying">27</span> volunteers are recertifying and <span data-config="volunteers.newCertification">23</span> are getting certified for the first time.</p>
+      </section>
+
+      <section class="box total" aria-labelledby="total-heading">
+        <h2 id="total-heading">Combined progress</h2>
+        <div id="total-progress" aria-live="polite">
+          <p class="status">Loading progress totals.</p>
+        </div>
+      </section>
+
+      <section class="orgs" aria-labelledby="orgs-heading">
+        <h2 id="orgs-heading">Organizations raising funds</h2>
+        <p class="section-note">Each organization raises money for its own volunteers. Your gift goes to the organization you choose.</p>
+        <div class="org-grid" id="org-grid"></div>
+      </section>
+
+      <section class="partners" id="partners" aria-labelledby="partners-heading" hidden>
+        <h2 id="partners-heading">Also part of the coalition</h2>
+        <div class="partner-grid" id="partner-grid"></div>
+      </section>
+
+      <section class="box faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions</h2>
+
+        <h3>Who receives my donation?</h3>
+        <p>The organization you choose. Your receipt comes from them.</p>
+
+        <h3>Is my gift tax-deductible?</h3>
+        <p>Check the donation page of the organization you give to.</p>
+
+        <h3>What does one seat cost?</h3>
+        <p>A recertification is <span data-config="seatCost.recertification" data-format="money">$402.14</span> and a new certification is <span data-config="seatCost.newCertification" data-format="money">$786.14</span>. Each volunteer pays <span data-config="participantShare" data-format="money">$100</span> of that.</p>
+
+        <h3>What happens if an organization falls short?</h3>
+        <p>Recertifications are funded first, because a lapsed certification means retaking the full course.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-name" data-config="coalitionName">Border Worker Wilderness First Responder Program</p>
+      <p>Contact: <a data-config="contactEmail" href="mailto:contact@example.org">contact@example.org</a></p>
+      <p>Totals are updated weekly.</p>
+    </footer>
+
+    <noscript>
+      <p class="box">This page needs JavaScript to show each organization and its progress.</p>
+    </noscript>
+  </div>
+</body>
+</html>

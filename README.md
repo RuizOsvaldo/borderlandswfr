@@ -1,0 +1,101 @@
+# Border Worker WFR fundraising page
+
+One public page for the Border Worker Wilderness First Responder Program. It shows the combined total, each organization's progress, and links to each organization's own website and donation page. Partners embed the same page on their own sites, so every site shows the same numbers.
+
+Live page: https://www.osvaldoruiz.com/borderlandswfr/
+
+## How the page gets its numbers
+
+The page reads the "By Org" tab of the committee's Google Sheet each time someone opens it. The sheet is published to the web as CSV, and the page draws its own bars from that data. Nobody needs to touch the code to update totals.
+
+## Update the totals
+
+1. Open the Google Sheet and go to the "By Org" tab.
+2. Change the **Raised** number for the organization.
+3. That's it. The page picks up the new number the next time it loads. Google can take about 5 minutes to refresh the published copy.
+
+Other columns the page uses:
+
+- **Goal** and **Participants** feed the totals.
+- **Donate link** is where the "Donate to [Org]" button goes. It must start with `https://`. If it's blank or doesn't start with `https://`, the page shows "Donation link coming soon." instead of a button.
+- **Show on site** set to `TRUE` gives the organization a progress block and counts it in the total. `FALSE` leaves it out.
+
+Values can stay formatted the way the sheet shows them (`$10,569.02`, `-` for zero, `TRUE` / `FALSE`).
+
+## Change the words on the page
+
+| What | Where |
+|---|---|
+| Title, program description, section headings, questions and answers, footer line | `index.html` |
+| An organization's description, website, or link text | `data/orgs.json` |
+| Seat costs, the amount each volunteer pays, the volunteer counts in the description, contact email | `data/config.json` |
+
+Writing rules for this page: short, plain sentences. No em dashes, emojis, or exclamation points. Don't name or picture volunteers or migrants.
+
+You can edit these files right on GitHub: open the file, click the pencil icon, make the change, and click "Commit changes". The live page updates within a minute or two.
+
+## Add an organization
+
+1. Save its logo in `assets/logos/` (SVG if they have one, otherwise a PNG or JPG). Only use a logo the organization has approved.
+2. Add an entry to `data/orgs.json`. Copy an existing entry and change each field. The comments at the top of that file explain each one.
+3. In the sheet, add a row with the **exact same name** in the Organization column. Set **Show on site** to `TRUE` if they are fundraising this cycle.
+
+An organization in `orgs.json` that has no `TRUE` row in the sheet appears under "Also part of the coalition", with no progress bar or donate button.
+
+## Remove an organization
+
+1. Delete its entry from `data/orgs.json`.
+2. Set **Show on site** to `FALSE` in the sheet, or delete the row.
+3. Delete its logo from `assets/logos/` if nothing else uses it.
+
+To move an organization from the grid to "Also part of the coalition", just set **Show on site** to `FALSE`.
+
+## Embed the page on a partner site
+
+1. Open `embed.html` and copy everything from `<div class="borderlandswfr-embed">` to the last `</div>`.
+2. Paste it into your site builder's custom code block:
+   - **WordPress:** a "Custom HTML" block.
+   - **Squarespace:** a "Code" block.
+   - **Wix:** "Embed Code" > "Embed HTML". Wix runs custom code inside its own frame, so the automatic height may not work. If the page looks cut off, change `height:1800px` in the code to a larger number.
+3. Publish and check that the whole page shows with no scroll bar inside it.
+
+The page tells the iframe how tall it is, and the iframe resizes to fit. All links open in a new tab, so visitors stay on your site. Don't add a `sandbox` attribute to the iframe, because that blocks new tabs.
+
+## Publish the sheet as CSV (one time)
+
+1. In the Google Sheet: File > Share > Publish to web.
+2. Choose the "By Org" tab and "Comma-separated values (.csv)", then click Publish.
+3. Copy the link and paste it as `csvUrl` in `data/config.json`.
+
+## Preview on your computer
+
+Browsers won't load the data files when you open `index.html` directly, so run a small local server:
+
+```
+cd borderlandswfr
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## If something looks wrong
+
+- **"Progress totals are not available right now."** The page couldn't read the sheet. Check that the sheet is still published and that `csvUrl` in `data/config.json` is correct.
+- **An organization is missing from the grid.** Check that its name in the sheet matches `data/orgs.json` exactly, and that **Show on site** is `TRUE`.
+- Open the browser's developer console on the page. It logs a plain-language note for each problem it finds, such as a missing donate link or a name that doesn't match.
+
+## Files
+
+```
+index.html        the page
+styles.css        layout and colors
+app.js            reads the data and draws the page
+data/orgs.json    organizations: names, links, logos, descriptions, sources
+data/config.json  sheet link, seat costs, volunteer counts, contact email
+assets/logos/     organization logos
+embed.html        code partners paste into their sites
+```
+
+## Moving the page later
+
+The page is plain HTML, CSS and JavaScript with no build step, so it can be hosted anywhere that serves static files. After moving it, change the `src` link in `embed.html` and send partners the new embed code.

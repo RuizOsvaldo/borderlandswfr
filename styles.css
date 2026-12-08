@@ -1,0 +1,393 @@
+/* Border Worker WFR fundraising page
+   Colors were checked for at least 4.5:1 contrast on white and on the page background. */
+
+:root {
+  --bg: #f7f4ee;          /* warm off-white page */
+  --surface: #ffffff;     /* boxes */
+  --surface-alt: #faf8f4; /* progress part of each organization block */
+  --text: #1f2421;        /* near-black */
+  --muted: #545b56;       /* secondary text */
+  --border: #ddd8cf;      /* soft gray borders */
+  --accent: #2d5a43;      /* dark green: bars, links, buttons */
+  --accent-dark: #1f4231; /* hover */
+  --track: #e6e1d7;       /* empty part of a bar */
+  --radius: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 32px 16px 24px;
+}
+
+.in-frame .page {
+  padding-top: 16px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: 1.75rem;
+  text-align: center;
+  margin: 0 0 24px;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin: 0 0 12px;
+}
+
+h3 {
+  font-size: 1.1rem;
+  margin: 0 0 4px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+main > section + section {
+  margin-top: 32px;
+}
+
+/* Links and buttons */
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--accent-dark);
+  text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.button {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.button:focus-visible {
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Boxes */
+
+.box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.intro p {
+  max-width: 70ch;
+}
+
+.section-note {
+  color: var(--muted);
+  max-width: 70ch;
+  margin-bottom: 16px;
+}
+
+.status,
+.unavailable,
+.no-link {
+  color: var(--muted);
+}
+
+/* Progress bars */
+
+.bar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.bar--large {
+  height: 18px;
+}
+
+/* The fill is full width and scaled from the left, so the bar animates
+   without layout work. app.js sets --fill to a value from 0 to 1. */
+.bar-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 350ms ease-out;
+}
+
+.bar-fill.is-filled {
+  transform: scaleX(var(--fill, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-fill {
+    transition: none;
+  }
+}
+
+.pct {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+/* Combined total */
+
+.total h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.total-amount {
+  font-size: 1.6rem;
+  line-height: 1.3;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.total-meta {
+  margin-top: 8px;
+  font-size: 0.94rem;
+}
+
+/* Organization blocks */
+
+.org-grid,
+.partner-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.org {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.org-about {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+  padding: 20px;
+}
+
+.logo-box {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 152px;
+  height: 88px;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.logo-box img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logo-box--text {
+  border: 1px solid var(--border);
+  padding: 8px;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.org-text {
+  min-width: 0;
+}
+
+.org-text p {
+  margin-bottom: 8px;
+}
+
+.org-progress {
+  padding: 18px 20px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.org-raised {
+  margin-bottom: 8px;
+}
+
+.org-progress .pct {
+  margin-bottom: 16px;
+}
+
+/* Partners without a fundraiser */
+
+.partner .org-about {
+  padding: 16px;
+}
+
+.partner .logo-box {
+  width: 132px;
+  height: 72px;
+}
+
+.partner .org-text {
+  font-size: 0.94rem;
+}
+
+.partner h3 {
+  font-size: 1rem;
+}
+
+/* Footer */
+
+.site-footer {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.94rem;
+  text-align: center;
+}
+
+.site-footer p {
+  margin-bottom: 4px;
+}
+
+.footer-name {
+  color: var(--text);
+}
+
+noscript .box {
+  margin-top: 24px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Wider screens */
+
+@media (min-width: 480px) {
+  .org-about {
+    flex-direction: row;
+    gap: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    font-size: 18px;
+  }
+
+  .page {
+    padding: 48px 24px 32px;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+    margin-bottom: 32px;
+  }
+
+  .box {
+    padding: 28px 32px;
+  }
+
+  .total-amount {
+    font-size: 2rem;
+  }
+}
+
+/* Two columns only when each block is wide enough for a logo plus a readable
+   line of text. Partner sites often embed the page in a column narrower than
+   1000px, where one column reads better. */
+@media (min-width: 1000px) {
+  .org-grid,
+  .partner-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .org .logo-box {
+    width: 136px;
+    height: 80px;
+  }
+
+  .partner .logo-box {
+    width: 120px;
+    height: 68px;
+  }
+}

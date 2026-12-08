@@ -1,0 +1,7 @@
+# Local test data. The live page reads the published Google Sheet instead.
+dev/
+
+.DS_Store
+
+# Editor tooling cache
+.impeccable/

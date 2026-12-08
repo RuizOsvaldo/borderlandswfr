@@ -1,0 +1,20 @@
+{
+  "_howToEdit": [
+    "csvUrl: the 'By Org' tab published to the web as CSV. dev/by-org-sample.csv is a local copy for testing only; replace it with the published link before going live.",
+    "seatCost: the full price of one seat. participantShare: what each volunteer pays.",
+    "volunteers: the counts in the description. They should match the Total row in the sheet.",
+    "contactEmail: shown in the footer."
+  ],
+  "csvUrl": "dev/by-org-sample.csv",
+  "seatCost": {
+    "recertification": 402.14,
+    "newCertification": 786.14
+  },
+  "participantShare": 100,
+  "volunteers": {
+    "recertifying": 27,
+    "newCertification": 23
+  },
+  "coalitionName": "Border Worker Wilderness First Responder Program",
+  "contactEmail": "contact@example.org"
+}

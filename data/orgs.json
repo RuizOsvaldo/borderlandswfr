@@ -1,0 +1,81 @@
+{
+  "_howToEdit": [
+    "One entry per organization. The page shows them in this order.",
+    "name: must match the Organization column in the sheet exactly.",
+    "fundraiser: true puts the organization in the progress grid; false puts it under 'Also part of the coalition'. When the sheet loads, its 'Show on site' column decides instead. This value is only used if the sheet can't be reached.",
+    "website: the link under the description. linkText is optional; leave it out to show \"Visit [name]'s website\".",
+    "logo: path to the file in assets/logos, or null to show the name in plain type.",
+    "logoBackground: optional. Only for a logo that is white or very light, so it stays visible.",
+    "sources: where the logo and description came from. Not shown on the page."
+  ],
+  "organizations": [
+    {
+      "name": "No More Deaths",
+      "fundraiser": true,
+      "website": "https://nomoredeaths.org",
+      "logo": "assets/logos/no-more-deaths.png",
+      "description": "No More Deaths is a volunteer humanitarian group based in southern Arizona. Volunteers spend time in the desert year-round, leaving water, food, and supplies on remote trails and giving first aid to people who need it.",
+      "sources": {
+        "logo": "https://nomoredeaths.org/wp-content/uploads/2016/11/nmd-favicon-gallon-1.png",
+        "description": "https://nomoredeaths.org/about-no-more-deaths/"
+      }
+    },
+    {
+      "name": "Borderlands Relief Collective",
+      "fundraiser": true,
+      "website": "https://www.instagram.com/borderlandsreliefcollective/",
+      "linkText": "Visit Borderlands Relief Collective on Instagram",
+      "logo": null,
+      "description": "Borderlands Relief Collective is an all-volunteer group in San Diego. Members hike Otay Mountain and nearby border areas to leave water, food, electrolytes, and first aid supplies.",
+      "sources": {
+        "logo": null,
+        "description": "https://csusmchronicle.com/23853/news/cross-cultural-center-workshop-features-borderlands-relief-collective/"
+      }
+    },
+    {
+      "name": "Border Angels",
+      "fundraiser": true,
+      "website": "https://www.borderangels.org",
+      "logo": "assets/logos/border-angels.png",
+      "logoBackground": "#1f2421",
+      "description": "Border Angels is a volunteer-based nonprofit in San Diego, started in 1986. It runs desert water drops, day laborer outreach, an immigration bond fund, and support for shelters in Tijuana.",
+      "sources": {
+        "logo": "https://www.borderangels.org/uploads/1/2/7/5/127560733/00.png",
+        "description": "https://www.borderangels.org/about-us.html"
+      }
+    },
+    {
+      "name": "Ajo Samaritans",
+      "fundraiser": true,
+      "website": "https://www.ajosamaritans.com",
+      "logo": "assets/logos/ajo-samaritans.jpg",
+      "description": "Ajo Samaritans is a volunteer group in Ajo, Arizona, started in 2012. Members drop water on desert routes around town and hold community meetings about conditions on the border.",
+      "sources": {
+        "logo": "https://www.ajosamaritans.com/uploads/1/2/0/5/120565342/published/sams-logo-color-rectangle.jpg",
+        "description": "https://www.ajosamaritans.com/about.html"
+      }
+    },
+    {
+      "name": "Humane Borders",
+      "fundraiser": false,
+      "website": "https://www.humaneborders.org",
+      "logo": "assets/logos/humane-borders.png",
+      "description": "Humane Borders has kept water stations in the Sonoran Desert since 2000. Volunteers fill blue barrels along routes people walk, with permission from landowners, and the water is there for anyone who needs it.",
+      "sources": {
+        "logo": "https://irp.cdn-website.com/5818aa7e/dms3rep/multi/logo-dipper-line.png",
+        "description": "https://www.humaneborders.org/mission"
+      }
+    },
+    {
+      "name": "Salvavision",
+      "fundraiser": false,
+      "website": "https://www.salvavision.org",
+      "logo": "assets/logos/salvavision.png",
+      "description": "Salvavision is a nonprofit in Tucson that helps migrant families build stable lives after they arrive. It offers housing help, case management, basic supplies, and support for families affected by immigration detention.",
+      "sources": {
+        "logo": "https://images.squarespace-cdn.com/content/v1/62e1d21491fa2557cb3d5dd6/0837fbde-7b6a-4e74-8c28-ee120e0e3412/NewBlue_SalvavisionLogo.png",
+        "description": "https://salvavision.org/"
+      }
+    }
+  ]
+}
