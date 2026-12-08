@@ -573,10 +573,12 @@ function renderNews(data) {
   newsScroller(section, document.getElementById("news-viewport"), track, document.getElementById("news-toggle"));
 }
 
-// Moves the news row slowly to the left and loops it. A copy of the cards
-// follows the real ones; when the real set has scrolled fully out of view the
-// row jumps back by exactly one set, which looks seamless. The copy is hidden
-// from screen readers and keyboards.
+// Moves the news row slowly to the left and loops it. Copies of the cards
+// follow the real ones; once the first card has moved past the screen edge,
+// the row jumps back by exactly one set of cards each time it reaches the
+// same spot in the copy, which looks seamless. The copies are hidden from
+// screen readers and keyboards. Wide screens get as many copies as it takes
+// to keep the row full to the right edge.
 // The row stops while the mouse is over it, while a card has keyboard focus,
 // while a finger is on it (and a few seconds after), while it is off screen,
 // and when the visitor presses Pause. With prefers-reduced-motion it never
@@ -587,6 +589,7 @@ function newsScroller(section, viewport, track, button) {
   const state = { paused: false, hover: false, focus: false, touch: false, onScreen: true };
   let copies = [];
   let setWidth = 0;
+  let start = 0;
   let pos = 0;
   let last = 0;
   let frame = 0;
@@ -607,7 +610,7 @@ function newsScroller(section, viewport, track, button) {
     const dt = last ? Math.min(now - last, 100) : 0;
     last = now;
     pos += (NEWS_SPEED * dt) / 1000;
-    if (pos >= setWidth) pos -= setWidth;
+    if (pos >= start + setWidth) pos -= setWidth;
     viewport.scrollLeft = pos;
     frame = requestAnimationFrame(step);
   }
@@ -618,7 +621,7 @@ function newsScroller(section, viewport, track, button) {
       if (frame) return;
       // Start from wherever the row is now, for example after a swipe.
       pos = viewport.scrollLeft;
-      if (pos >= setWidth) {
+      if (pos >= start + setWidth) {
         pos -= setWidth;
         viewport.scrollLeft = pos;
       }
@@ -638,19 +641,29 @@ function newsScroller(section, viewport, track, button) {
     copies.forEach((c) => c.remove());
     copies = [];
     setWidth = 0;
+    start = 0;
     // Move only when there is more to see than fits.
     const animate = !reduce.matches && viewport.scrollWidth > viewport.clientWidth + 1;
     section.classList.toggle("news--auto", animate);
     button.hidden = !animate;
     if (animate) {
-      copies = originals.map((card) => {
-        const copy = card.cloneNode(true);
-        copy.setAttribute("aria-hidden", "true");
-        copy.setAttribute("inert", "");
-        return copy;
-      });
-      track.append(...copies);
-      setWidth = copies[0].offsetLeft - originals[0].offsetLeft;
+      const addSet = () => {
+        const set = originals.map((card) => {
+          const copy = card.cloneNode(true);
+          copy.setAttribute("aria-hidden", "true");
+          copy.setAttribute("inert", "");
+          return copy;
+        });
+        track.append(...set);
+        copies.push(...set);
+      };
+      addSet();
+      // Where the first card sits when the row is at rest (after the left margin).
+      start = originals[0].offsetLeft;
+      setWidth = copies[0].offsetLeft - start;
+      // The row must stay full on the right until the jump back.
+      const sets = Math.ceil(viewport.clientWidth / setWidth);
+      for (let i = 1; i < sets; i++) addSet();
     }
     update();
   }

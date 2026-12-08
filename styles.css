@@ -200,6 +200,9 @@ button.button:focus-visible {
   /* Clips the fixed photo below to this section, so the page scrolls over it.
      Works in Safari on iPhone too, unlike background-attachment: fixed. */
   clip-path: inset(0);
+  /* The news row runs to the screen edges. This keeps it from making the page
+     scroll sideways where scrollbars take up room. */
+  overflow-x: clip;
 }
 
 /* Plain dark background until a photo is set as heroPhoto in data/config.json.
@@ -252,10 +255,12 @@ button.button:focus-visible {
   align-items: center;
 }
 
+/* The title sits on top, centered over the description and the total box. */
 .hero h1 {
-  margin: 0 0 20px;
+  margin: 0;
   font-size: 1.9rem;
   letter-spacing: 0.02em;
+  text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
 }
@@ -334,6 +339,9 @@ button.button:focus-visible {
 
 .news {
   min-width: 0;
+  /* Space between the screen edge and the page content: .hero-inner is at most
+     1120px wide with 20px padding on each side. */
+  --gutter: max(20px, (100vw - 1080px) / 2);
 }
 
 .news-head {
@@ -354,6 +362,10 @@ button.button:focus-visible {
   /* Keeps the hidden "(opens in a new tab)" text inside the row. Without it
      that text sits outside the scroll area and makes the page too wide. */
   position: relative;
+  /* Runs from screen edge to screen edge; the first card still lines up with
+     the title. */
+  margin-inline: calc(-1 * var(--gutter));
+  scroll-padding-inline: var(--gutter);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
@@ -377,7 +389,7 @@ button.button:focus-visible {
   gap: 16px;
   width: max-content;
   margin: 0;
-  padding: 0 0 4px;
+  padding: 0 var(--gutter) 4px;
   list-style: none;
 }
 
@@ -749,10 +761,15 @@ noscript .container {
   .hero-inner {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     grid-template-areas:
+      "title title"
       "copy funding"
-      "news funding";
+      "news news";
     column-gap: 56px;
     row-gap: 40px;
+  }
+
+  .hero-title {
+    grid-area: title;
   }
 
   .hero-copy {
