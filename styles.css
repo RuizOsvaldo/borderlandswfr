@@ -190,7 +190,7 @@ a:focus-visible {
   z-index: -1;
   pointer-events: none;
   background-color: var(--ink);
-  background-position: center 22%; /* favors the top of tall photos (sky and ridgeline) */
+  background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
 }
