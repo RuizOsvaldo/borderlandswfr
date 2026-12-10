@@ -72,7 +72,7 @@ The three cards between the description and the total box live in `data/resource
 
 A card without a title, description, link text or `https://` link is skipped, and the browser console says why. If the file has no cards, the section is hidden. On wide screens the cards sit in three columns of the same height; on phones they stack.
 
-The drawings in `assets/graphics/` were drawn for this page. To add one, keep it in the same style: teal lines (`#29af8a`), `stroke-width="3"`, no fill or a very light one, and a `viewBox` 160 wide by 120 tall so it shows at the same size as the others. Don't use other sites' images or logos.
+The drawings in `assets/graphics/` were drawn for this page. To add one, keep it in the same style: teal lines (`#29af8a`), `stroke-width="3"`, no fill or a very light one, and a `viewBox` 160 wide by 120 tall with the drawing centered in it, so it shows at the same size and lines up with the others. Don't use other sites' images or logos.
 
 ## Add or change an article under "In the news"
 
