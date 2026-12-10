@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="38 0 160 120" width="160" height="120" fill="none" stroke="#29af8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Original drawing for this page: a report page with a sheet behind it. -->
+  <path d="M51 17.5 Q46 18 41.5 18.5 Q42.5 66 41 115 Q73 116.5 104.5 115 L104 111"/>
+  <path d="M50 10.5 Q73 9 96.5 10 L113 25.5 Q111.5 67 112 110 Q81 111.5 50.5 110.5 Q49 61 50 10.5" fill="#29af8a" fill-opacity="0.08"/>
+  <path d="M96.5 10 Q97.5 18 96.5 25 Q104.5 26 113 25.5"/>
+  <path d="M59 30 Q71 29 84 30.5"/>
+  <path d="M59 42 Q81 41 103 42.5"/>
+  <path d="M59 51.5 Q79 50.5 100 52"/>
+  <path d="M59 61 Q75 60 92 61.5"/>
+  <path d="M58 100.5 Q81 101.5 104 99.5"/>
+  <path d="M65 99 L65.5 88"/>
+  <path d="M75 99 L74.5 79"/>
+  <path d="M85 99 L85.5 91"/>
+  <path d="M95 99 L94.5 73"/>
+</svg>

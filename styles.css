@@ -51,6 +51,7 @@
   --teal-darker: #135c48;  /* hover */
   --track: #e1e6e3;        /* empty part of a bar on light backgrounds */
   --radius: 8px;
+  --measure: 44rem;        /* width of the description and the total box */
   --heading-font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --body-font: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
 }
@@ -164,7 +165,7 @@ button.button {
 }
 
 button.button:focus-visible {
-  outline: 3px solid #ffffff;
+  outline: 3px solid var(--teal-dark);
   outline-offset: 3px;
 }
 
@@ -173,6 +174,19 @@ button.button:focus-visible {
   padding: 6px 16px;
   border-width: 1px;
   font-size: 0.72rem;
+}
+
+/* Teal outline button for light backgrounds */
+.button--line {
+  background: transparent;
+  border-color: var(--teal-dark);
+  color: var(--teal-dark);
+}
+
+.button--line:hover {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: #ffffff;
 }
 
 /* White outline button for the dark hero, like the borderangels.org menu */
@@ -200,9 +214,6 @@ button.button:focus-visible {
   /* Clips the fixed photo below to this section, so the page scrolls over it.
      Works in Safari on iPhone too, unlike background-attachment: fixed. */
   clip-path: inset(0);
-  /* The news row runs to the screen edges. This keeps it from making the page
-     scroll sideways where scrollbars take up room. */
-  overflow-x: clip;
 }
 
 /* Plain dark background until a photo is set as heroPhoto in data/config.json.
@@ -255,18 +266,30 @@ button.button:focus-visible {
   align-items: center;
 }
 
-/* The title sits on top, centered over the description and the total box. */
+/* The title sits on top, centered over everything else. */
 .hero h1 {
   margin: 0;
-  font-size: 1.9rem;
+  font-size: clamp(2.1rem, 1.2rem + 4vw, 3.4rem);
   letter-spacing: 0.02em;
   text-align: center;
   text-transform: uppercase;
   text-wrap: balance;
 }
 
+/* The description and the total box share one centered column. The cards
+   under "Why this training matters" use the full width between them. */
+.hero-copy,
+.funding {
+  justify-self: center;
+  width: 100%;
+  max-width: var(--measure);
+}
+
+.hero-copy {
+  font-size: 1.125em;
+}
+
 .hero-copy p {
-  max-width: 62ch;
   color: #f2f2f2;
 }
 
@@ -287,7 +310,7 @@ button.button:focus-visible {
 }
 
 .funding h2,
-.news h2 {
+.why h2 {
   margin: 0 0 6px;
   font-family: var(--body-font);
   font-size: 1.05rem;
@@ -335,13 +358,81 @@ button.button:focus-visible {
   margin-top: 20px;
 }
 
+/* ---------- Why this training matters: three cards in the top section ---------- */
+
+.why h2 {
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Grid rows stretch, so the three cards are the same height and their links
+   line up along the bottom. */
+.why-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius);
+  background: rgba(17, 17, 17, 0.74);
+}
+
+.why-graphic {
+  display: block;
+  width: 120px;
+  height: auto;
+  margin-bottom: 16px;
+}
+
+.why-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.why-credit {
+  margin: 4px 0 12px;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #dcdcdc;
+}
+
+.why-text {
+  margin-bottom: 20px;
+  font-size: 0.98rem;
+  color: #f2f2f2;
+}
+
+.why-link {
+  margin-top: auto;
+  align-self: flex-start;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.why-link:hover {
+  color: #ffffff;
+}
+
 /* ---------- In the news: one row of article cards ---------- */
 
 .news {
   min-width: 0;
-  /* Space between the screen edge and the page content: .hero-inner is at most
+  /* Space between the screen edge and the page content: .container is at most
      1120px wide with 20px padding on each side. */
   --gutter: max(20px, (100vw - 1080px) / 2);
+  /* The row runs to the screen edges. This keeps it from making the page
+     scroll sideways where scrollbars take up room. */
+  overflow-x: clip;
 }
 
 .news-head {
@@ -349,7 +440,7 @@ button.button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 24px;
 }
 
 .news h2 {
@@ -370,7 +461,7 @@ button.button:focus-visible {
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
+  scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
 }
 
 /* While it moves on its own: no snapping (it would fight the motion) and no
@@ -398,9 +489,9 @@ button.button:focus-visible {
   flex-direction: column;
   width: 260px;
   padding: 18px 20px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: rgba(17, 17, 17, 0.74);
+  background: var(--band);
   scroll-snap-align: start;
 }
 
@@ -411,13 +502,13 @@ button.button:focus-visible {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .news-date {
   margin: 2px 0 0;
   font-size: 0.86rem;
-  color: #dcdcdc;
+  color: var(--muted);
 }
 
 .news-headline {
@@ -425,17 +516,12 @@ button.button:focus-visible {
   font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.35;
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .news-link {
   margin-top: auto;
   font-weight: 700;
-  color: var(--teal);
-}
-
-.news-link:hover {
-  color: #ffffff;
 }
 
 /* ---------- Sections ---------- */
@@ -733,10 +819,6 @@ noscript .container {
     padding: 96px 0;
   }
 
-  .hero h1 {
-    font-size: 2.6rem;
-  }
-
   .funding {
     padding: 32px;
   }
@@ -757,35 +839,16 @@ noscript .container {
 /* Two columns only when each block is wide enough for a logo plus a readable
    line of text. Partner sites often embed the page in a column narrower than
    1000px, where one column reads better. */
+/* Three cards side by side once each is wide enough for a readable line. */
+@media (min-width: 900px) {
+  .why-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (min-width: 1000px) {
   .hero-inner {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    grid-template-areas:
-      "title title"
-      "copy funding"
-      "news news";
-    column-gap: 56px;
     row-gap: 40px;
-  }
-
-  .hero-title {
-    grid-area: title;
-  }
-
-  .hero-copy {
-    grid-area: copy;
-  }
-
-  .news {
-    grid-area: news;
-  }
-
-  .funding {
-    grid-area: funding;
-  }
-
-  .hero h1 {
-    font-size: 2.9rem;
   }
 
   .org-grid,

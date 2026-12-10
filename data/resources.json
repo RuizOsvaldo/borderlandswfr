@@ -1,0 +1,38 @@
+{
+  "_howToEdit": [
+    "Cards show under 'Why this training matters' in the order listed here.",
+    "title: the card's heading.",
+    "credit: the small line under the title, for example \"From No More Deaths\". Use \"\" to show none.",
+    "description: a few short, plain sentences. No em dashes or emojis.",
+    "linkText: the words of the link at the bottom of the card.",
+    "url: the full address the link opens in a new tab. It must start with https://",
+    "graphic: the drawing at the top of the card, a file in assets/graphics. Use \"\" for no drawing.",
+    "To remove a card, delete its block from { to }. Make sure there is a comma between blocks and none after the last one."
+  ],
+  "resources": [
+    {
+      "title": "Separate and Deadly",
+      "credit": "From La Coalición de Derechos Humanos and No More Deaths",
+      "description": "A report on how Pima County, Arizona handles 911 calls from people lost in the borderlands. It found that calls from people believed to be undocumented were usually transferred to Border Patrol, and none of the 2,193 calls reviewed from 2016 to 2018 were handled by the county's own search and rescue deputies.",
+      "linkText": "Read the report (PDF)",
+      "url": "https://www.thedisappearedreport.org/uploads/8/3/5/1/83515082/separate_and_deadly_english.pdf",
+      "graphic": "assets/graphics/report.svg"
+    },
+    {
+      "title": "Border Death Map",
+      "credit": "From No More Deaths",
+      "description": "No More Deaths maps known migrant deaths along the U.S.-Mexico border from 2002 to October 2026, using records from medical examiners, coroners, sheriffs and Border Patrol. The full database is free to download.",
+      "linkText": "Explore the map",
+      "url": "https://nomoredeaths.org/migrant-death-mapping/",
+      "graphic": "assets/graphics/map.svg"
+    },
+    {
+      "title": "Wilderness First Responder training",
+      "credit": "Taught by NOLS",
+      "description": "An 80-hour NOLS course for people who work far from medical help. Volunteers learn patient assessment, wound and fracture care, heat and cold illness, and when and how to evacuate someone. The certification lasts two years, which is why volunteers recertify.",
+      "linkText": "About the course",
+      "url": "https://www.nols.edu/courses/wm/hybrid-wilderness-first-responder-hwfr/",
+      "graphic": "assets/graphics/first-aid-kit.svg"
+    }
+  ]
+}

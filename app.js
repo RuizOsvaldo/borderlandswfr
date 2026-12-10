@@ -1,7 +1,7 @@
 /* Borderlands WFR Training fundraising page.
-   Loads data/config.json, data/orgs.json, data/news.json and the published
-   "By Org" CSV, then draws the news row, the totals, the organization blocks
-   and the progress bars.
+   Loads data/config.json, data/orgs.json, data/resources.json, data/news.json
+   and the published "By Org" CSV, then draws the "Why this training matters"
+   cards, the totals, the organization blocks, the progress bars and the news row.
    No libraries, no build step. */
 
 "use strict";
@@ -9,6 +9,7 @@
 const CONFIG_URL = "data/config.json";
 const ORGS_URL = "data/orgs.json";
 const NEWS_URL = "data/news.json";
+const RESOURCES_URL = "data/resources.json";
 
 const FALLBACK_TEXT = "Progress totals are not available right now.";
 const NO_LINK_TEXT = "Donation link coming soon.";
@@ -280,12 +281,16 @@ function applySheetTotals(totalRow) {
   });
 }
 
-// Puts the heroPhoto from config.json behind the title. Only plain paths
-// inside this site are accepted (for example assets/photos/hero.jpg).
+// Plain paths to files on this site only, for example assets/photos/hero.jpg.
+function isLocalPath(path) {
+  return /^[\w./-]+$/.test(path) && !path.includes("..");
+}
+
+// Puts the heroPhoto from config.json behind the title.
 function applyHeroPhoto(config) {
   const path = config && typeof config.heroPhoto === "string" ? config.heroPhoto.trim() : "";
   if (!path) return;
-  if (!/^[\w./-]+$/.test(path) || path.includes("..")) {
+  if (!isLocalPath(path)) {
     console.warn(`heroPhoto in config.json should be a path like assets/photos/hero.jpg, not "${path}".`);
     return;
   }
@@ -519,6 +524,66 @@ function checkVolunteerCounts(config, totalRow) {
         `but the sheet's Total row says ${totalRow.recert} and ${totalRow.newCert}.`
     );
   }
+}
+
+/* ---------- Why this training matters ---------- */
+
+// Cards from data/resources.json, in the order listed. A card needs a title,
+// a description, link text and an https url; credit and graphic are optional.
+function readResources(data) {
+  const list = data && Array.isArray(data.resources) ? data.resources : [];
+  const text = (v) => (typeof v === "string" ? v.trim() : "");
+  const cards = [];
+  list.forEach((r, i) => {
+    const card = {
+      title: text(r && r.title),
+      credit: text(r && r.credit),
+      description: text(r && r.description),
+      linkText: text(r && r.linkText),
+      url: safeUrl(r && r.url),
+      graphic: text(r && r.graphic),
+    };
+    if (!card.title || !card.description || !card.linkText || !card.url) {
+      console.error(`Card ${i + 1} in data/resources.json was skipped. It needs a title, a description, linkText and a url starting with https://.`);
+      return;
+    }
+    if (card.graphic && !isLocalPath(card.graphic)) {
+      console.warn(`The graphic for "${card.title}" should be a path like assets/graphics/map.svg, not "${card.graphic}". Showing no graphic.`);
+      card.graphic = "";
+    }
+    cards.push(card);
+  });
+  return cards;
+}
+
+function resourceCard(card) {
+  const graphic = card.graphic
+    ? el("img", { class: "why-graphic", src: card.graphic, alt: "", width: "120", height: "90", decoding: "async" })
+    : null;
+  if (graphic) {
+    graphic.addEventListener("error", () => {
+      console.warn(`The graphic for "${card.title}" did not load (${card.graphic}).`);
+      graphic.remove();
+    });
+  }
+  return el("li", { class: "why-card" }, [
+    graphic,
+    el("h3", { text: card.title }),
+    card.credit ? el("p", { class: "why-credit", text: card.credit }) : null,
+    el("p", { class: "why-text", text: card.description }),
+    // The hidden part tells screen reader users which card the link belongs to.
+    el("a", { href: card.url, class: "why-link", target: "_blank", rel: "noopener noreferrer" }, [
+      card.linkText,
+      el("span", { class: "visually-hidden", text: `: ${card.title}${NEW_TAB}` }),
+    ]),
+  ]);
+}
+
+function renderResources(data) {
+  const cards = readResources(data);
+  if (cards.length === 0) return;
+  document.getElementById("why-list").replaceChildren(...cards.map(resourceCard));
+  document.getElementById("why").hidden = false;
 }
 
 /* ---------- In the news ---------- */
@@ -766,11 +831,18 @@ function reportHeight() {
 async function main() {
   reportHeight();
 
-  const [configResult, orgsResult, newsResult] = await Promise.allSettled([
+  const [configResult, orgsResult, newsResult, resourcesResult] = await Promise.allSettled([
     fetchJson(CONFIG_URL),
     fetchJson(ORGS_URL),
     fetchJson(NEWS_URL),
+    fetchJson(RESOURCES_URL),
   ]);
+
+  if (resourcesResult.status === "fulfilled") {
+    renderResources(resourcesResult.value);
+  } else {
+    console.error("Could not load data/resources.json.", resourcesResult.reason);
+  }
 
   if (newsResult.status === "fulfilled") {
     renderNews(newsResult.value);

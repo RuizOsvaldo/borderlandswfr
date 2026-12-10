@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 0 160 120" width="160" height="120" fill="none" stroke="#29af8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Original drawing for this page: a folded map with a few marked points. -->
+  <path d="M27 23 Q45 18 62.5 14 Q80 18.5 97.5 22.5 Q115 18 133 14 Q132 55 133.5 96 Q115 100.5 97.5 104.5 Q80 100 62.5 96 Q45 100.5 27.5 105 Q28.5 64 27 23" fill="#29af8a" fill-opacity="0.08"/>
+  <path d="M62.5 14 Q61.5 55 62.5 96"/>
+  <path d="M97.5 22.5 Q98.5 63 97.5 104.5"/>
+  <path d="M33 74 C45 62 55 82 69 69 S 92 52 105 63 S 121 72 127 55" stroke-dasharray="5 7"/>
+  <path d="M40 39 L47 46.5 M47.5 39.5 L40 46"/>
+  <path d="M77 34 L84 41.5 M84.5 34.5 L76.5 41"/>
+  <path d="M113 38 L120 45 M120.5 38.5 L112.5 44.5"/>
+  <path d="M51 83 L58 90.5 M58.5 83.5 L50.5 90"/>
+  <path d="M104.5 81 L111 88 M111.5 81.5 L104 87.5"/>
+</svg>

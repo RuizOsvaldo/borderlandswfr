@@ -41,6 +41,7 @@ Values can stay formatted the way the sheet shows them (`$10,569.02`, `-` for ze
 |---|---|
 | Title, program description, section headings, questions and answers, footer line | `index.html` |
 | An organization's description, website, or link text | `data/orgs.json` |
+| The cards under "Why this training matters" | `data/resources.json` |
 | The articles under "In the news" | `data/news.json` |
 | Seat costs, the amount each volunteer pays, the volunteer counts in the description, contact email | `data/config.json` |
 
@@ -58,9 +59,24 @@ Only use photos you have permission to use. A dark layer goes over the photo so 
 
 The photo at the top is `hero.jpg`, the bottom half of the original hiking photo. Its bottom edge always shows; on wide screens a little is cut from its top. The full photo is saved as `assets/photos/hero-full.jpg`; to use it instead, set `heroPhoto` to `"assets/photos/hero-full.jpg"`. To show a different part of a photo, crop the file itself: on phones the photo fills the screen top to bottom, so the whole height of the file always shows.
 
+## Change the cards under "Why this training matters"
+
+The three cards between the description and the total box live in `data/resources.json` and show in the order listed. Each one has:
+
+- `title`: the card's heading.
+- `credit`: the small line under the title, such as "From No More Deaths". Use `""` to show none.
+- `description`: a few short, plain sentences.
+- `linkText`: the words of the link at the bottom of the card, such as "Read the report (PDF)".
+- `url`: the address the link opens in a new tab, starting with `https://`.
+- `graphic`: the drawing at the top of the card, a file in `assets/graphics/`. Use `""` for no drawing.
+
+A card without a title, description, link text or `https://` link is skipped, and the browser console says why. If the file has no cards, the section is hidden. On wide screens the cards sit in three columns of the same height; on phones they stack.
+
+The drawings in `assets/graphics/` were drawn for this page. To add one, keep it in the same style: teal lines (`#29af8a`), `stroke-width="3"`, no fill or a very light one, and a `viewBox` 160 wide by 120 tall so it shows at the same size as the others. Don't use other sites' images or logos.
+
 ## Add or change an article under "In the news"
 
-Articles live in `data/news.json` and show in the order listed. Each one needs:
+The news row sits near the bottom of the page, after the organizations and before Questions. Articles live in `data/news.json` and show in the order listed. Each one needs:
 
 - `outlet`: the publication's name.
 - `headline`: copied exactly as it appears at the top of the article page.
@@ -132,9 +148,11 @@ index.html        the page
 styles.css        layout and colors
 app.js            reads the data and draws the page
 data/orgs.json    organizations: names, links, logos, descriptions, sources
+data/resources.json  cards under "Why this training matters": title, credit, description, link, drawing
 data/news.json    articles under "In the news": outlet, headline, date, link
 data/config.json  sheet link, seat costs, volunteer counts, contact email
 assets/logos/     organization logos
+assets/graphics/  drawings for the "Why this training matters" cards
 assets/photos/    photos (set the one at the top in data/config.json; hero-full.jpg is the uncropped original, not loaded)
 assets/fonts/     Montserrat and Lato, served from this site (SIL Open Font License)
 embed.html        code partners paste into their sites
