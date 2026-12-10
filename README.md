@@ -49,6 +49,8 @@ Writing rules for this page: short, plain sentences. No em dashes, emojis, or ex
 
 You can edit these files right on GitHub: open the file, click the pencil icon, make the change, and click "Commit changes". The live page updates within a minute or two.
 
+If you change `styles.css` or `app.js`, also change the `?v=` number where `index.html` loads them (for example `?v=2026-12-09b` to `?v=2026-12-10`). Browsers keep those two files for a few minutes, and a new number makes them load the new version right away. A hard refresh (Cmd+Shift+R on a Mac, Ctrl+F5 on Windows) also shows the newest version.
+
 ## Add or change the photo at the top
 
 1. Save the photo in `assets/photos/` (about 1900px wide, under 400 KB, landscape).
@@ -157,6 +159,8 @@ assets/photos/    photos (set the one at the top in data/config.json; hero-full.
 assets/fonts/     Montserrat and Lato, served from this site (SIL Open Font License)
 embed.html        code partners paste into their sites
 ```
+
+The page scales with the screen. Sizes in `styles.css` are in `rem`, and the base size set on `html` grows on screens wider than about 1280px, using the window's width and height, so a large monitor shows the same layout bigger instead of a small column in the middle. Phones, tablets and laptops get the browser's normal text size.
 
 The look follows borderangels.org: Montserrat headings, Lato text and teal buttons. Border Angels' bright teal (#29af8a) is too light behind white text, so buttons and links use a darker teal (#1a7a60) and the bright one is used only on dark backgrounds.
 

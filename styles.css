@@ -63,6 +63,12 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Sizes on this page are in rem, so the whole page scales with this one
+     value. Up to about 1280px wide it is the browser's own text size (16px
+     unless the visitor changed it). On bigger screens it grows with the
+     window's width and height, so the page keeps the same proportions on a
+     large monitor as on a laptop. */
+  font-size: clamp(100%, min(1.25vw, 2.2vh), 48px);
 }
 
 [hidden] {
@@ -80,7 +86,7 @@ body {
   background: var(--surface);
   color: var(--text);
   font-family: var(--body-font);
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.6;
 }
 
@@ -93,7 +99,7 @@ h3 {
 }
 
 p {
-  margin: 0 0 12px;
+  margin: 0 0 0.75rem;
 }
 
 p:last-child {
@@ -101,9 +107,9 @@ p:last-child {
 }
 
 .container {
-  max-width: 1120px;
+  max-width: 70rem;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 1.25rem;
 }
 
 /* ---------- Links and buttons ---------- */
@@ -128,8 +134,8 @@ a:focus-visible {
 
 .button {
   display: inline-block;
-  min-height: 44px;
-  padding: 11px 26px;
+  min-height: 2.75rem;
+  padding: 0.6875rem 1.625rem;
   border: 2px solid var(--teal-dark);
   border-radius: 50px;
   background: var(--teal-dark);
@@ -165,8 +171,8 @@ button.button:focus-visible {
 }
 
 .button--small {
-  min-height: 36px;
-  padding: 6px 16px;
+  min-height: 2.25rem;
+  padding: 0.375rem 1rem;
   border-width: 1px;
   font-size: 0.72rem;
 }
@@ -190,8 +196,8 @@ button.button:focus-visible {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: min(100vh, 960px);
-  padding: 72px 0;
+  min-height: min(100vh, 60rem);
+  padding: 4.5rem 0;
   color: #ffffff;
   /* Clips the fixed photo below to this section, so the page scrolls over it.
      Works in Safari on iPhone too, unlike background-attachment: fixed. */
@@ -239,12 +245,12 @@ button.button:focus-visible {
 .hero-inner {
   position: relative;
   width: 100%;
-  max-width: 1120px;
+  max-width: 70rem;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 1.25rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: 2rem;
   align-items: center;
 }
 
@@ -278,7 +284,7 @@ button.button:focus-visible {
 }
 
 .funding {
-  padding: 24px;
+  padding: 1.5rem;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius);
   background: rgba(17, 17, 17, 0.74);
@@ -286,7 +292,7 @@ button.button:focus-visible {
 
 .funding h2,
 .why h2 {
-  margin: 0 0 6px;
+  margin: 0 0 0.375rem;
   font-family: var(--body-font);
   font-size: 1.05rem;
   font-style: italic;
@@ -297,7 +303,7 @@ button.button:focus-visible {
 }
 
 .total-amount {
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
   font-family: var(--heading-font);
   font-size: 1.6rem;
   font-weight: 700;
@@ -305,7 +311,7 @@ button.button:focus-visible {
 }
 
 .funding .bar {
-  height: 14px;
+  height: 0.875rem;
   background: #3a3d3c;
 }
 
@@ -320,30 +326,30 @@ button.button:focus-visible {
 }
 
 .total-meta {
-  margin-top: 6px;
+  margin-top: 0.375rem;
   color: #dcdcdc;
 }
 
 /* The full-enrollment line sits right under the bar */
 .total-goal {
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 
 .funding .button {
-  margin-top: 20px;
+  margin-top: 1.25rem;
 }
 
 /* ---------- Why this training matters: three cards in the top section ---------- */
 
 .why h2 {
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
   text-align: center;
 }
 
 .why-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -355,7 +361,7 @@ button.button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px;
+  padding: 1.5rem;
   text-align: center;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius);
@@ -364,9 +370,9 @@ button.button:focus-visible {
 
 .why-graphic {
   display: block;
-  width: 120px;
+  width: 7.5rem;
   height: auto;
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
 }
 
 .why-card h3 {
@@ -377,14 +383,14 @@ button.button:focus-visible {
 }
 
 .why-credit {
-  margin: 4px 0 12px;
+  margin: 0.25rem 0 0.75rem;
   font-size: 0.9rem;
   font-style: italic;
   color: #dcdcdc;
 }
 
 .why-text {
-  margin-bottom: 20px;
+  margin-bottom: 1.25rem;
   font-size: 0.98rem;
   color: #f2f2f2;
 }
@@ -404,8 +410,8 @@ button.button:focus-visible {
 .news {
   min-width: 0;
   /* Space between the screen edge and the page content: .container is at most
-     1120px wide with 20px padding on each side. */
-  --gutter: max(20px, (100vw - 1080px) / 2);
+     70rem wide with 1.25rem padding on each side. */
+  --gutter: max(1.25rem, (100vw - 67.5rem) / 2);
   /* The row runs to the screen edges. This keeps it from making the page
      scroll sideways where scrollbars take up room. */
   overflow-x: clip;
@@ -415,8 +421,8 @@ button.button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .news h2 {
@@ -453,18 +459,18 @@ button.button:focus-visible {
 
 .news-track {
   display: flex;
-  gap: 16px;
+  gap: 1rem;
   width: max-content;
   margin: 0;
-  padding: 0 var(--gutter) 4px;
+  padding: 0 var(--gutter) 0.25rem;
   list-style: none;
 }
 
 .news-card {
   display: flex;
   flex-direction: column;
-  width: 260px;
-  padding: 18px 20px;
+  width: 16.25rem;
+  padding: 1.125rem 1.25rem;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius);
   background: #262626;
@@ -482,13 +488,13 @@ button.button:focus-visible {
 }
 
 .news-date {
-  margin: 2px 0 0;
+  margin: 0.125rem 0 0;
   font-size: 0.86rem;
   color: #dcdcdc;
 }
 
 .news-headline {
-  margin: 12px 0 16px;
+  margin: 0.75rem 0 1rem;
   font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.35;
@@ -508,7 +514,7 @@ button.button:focus-visible {
 /* ---------- Sections ---------- */
 
 .band {
-  padding: 56px 0;
+  padding: 3.5rem 0;
   background: var(--band);
 }
 
@@ -531,7 +537,7 @@ button.button:focus-visible {
 }
 
 .section-title {
-  margin: 0 0 10px;
+  margin: 0 0 0.625rem;
   color: var(--heading);
   font-size: 1.5rem;
   letter-spacing: 0.02em;
@@ -540,12 +546,12 @@ button.button:focus-visible {
 
 .section-note {
   max-width: 70ch;
-  margin-bottom: 24px;
+  margin-bottom: 1.5rem;
   color: var(--muted);
 }
 
 .partners .section-title {
-  margin-bottom: 24px;
+  margin-bottom: 1.5rem;
 }
 
 .status,
@@ -557,7 +563,7 @@ button.button:focus-visible {
 /* ---------- Progress bars ---------- */
 
 .bar {
-  height: 12px;
+  height: 0.75rem;
   border-radius: 999px;
   background: var(--track);
   overflow: hidden;
@@ -585,7 +591,7 @@ button.button:focus-visible {
 }
 
 .pct {
-  margin: 6px 0 0;
+  margin: 0.375rem 0 0;
   color: var(--muted);
   font-size: 0.94rem;
 }
@@ -596,7 +602,7 @@ button.button:focus-visible {
 .partner-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: 1.5rem;
 }
 
 .org {
@@ -611,13 +617,13 @@ button.button:focus-visible {
 .org-about {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 1rem;
   flex: 1;
-  padding: 22px;
+  padding: 1.375rem;
 }
 
 .org h3 {
-  margin: 0 0 6px;
+  margin: 0 0 0.375rem;
   color: var(--ink);
   font-size: 1rem;
   letter-spacing: 0.03em;
@@ -629,9 +635,9 @@ button.button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 152px;
-  height: 88px;
-  padding: 6px;
+  width: 9.5rem;
+  height: 5.5rem;
+  padding: 0.375rem;
   border-radius: 6px;
 }
 
@@ -644,7 +650,7 @@ button.button:focus-visible {
 
 .logo-box--text {
   border: 1px solid var(--border);
-  padding: 8px;
+  padding: 0.5rem;
   color: var(--text);
   font-family: var(--heading-font);
   font-size: 0.78rem;
@@ -659,7 +665,7 @@ button.button:focus-visible {
 }
 
 .org-text p {
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;
 }
 
 .org-attending strong {
@@ -667,17 +673,17 @@ button.button:focus-visible {
 }
 
 .org-progress {
-  padding: 20px 22px 22px;
+  padding: 1.25rem 1.375rem 1.375rem;
   border-top: 1px solid var(--border);
   background: var(--surface-alt);
 }
 
 .org-raised {
-  margin-bottom: 10px;
+  margin-bottom: 0.625rem;
 }
 
 .org-progress .pct {
-  margin-bottom: 16px;
+  margin-bottom: 1rem;
 }
 
 /* Partners without a fundraiser */
@@ -687,12 +693,12 @@ button.button:focus-visible {
 }
 
 .partner .org-about {
-  padding: 18px;
+  padding: 1.125rem;
 }
 
 .partner .logo-box {
-  width: 132px;
-  height: 72px;
+  width: 8.25rem;
+  height: 4.5rem;
   background: var(--surface);
 }
 
@@ -707,19 +713,19 @@ button.button:focus-visible {
 /* ---------- Every organization with volunteers training ---------- */
 
 .org-list-section .section-title {
-  margin-bottom: 20px;
+  margin-bottom: 1.25rem;
 }
 
 .org-list {
   margin: 0;
   padding: 0;
   list-style: none;
-  column-gap: 40px;
+  column-gap: 2.5rem;
 }
 
 .org-list li {
   break-inside: avoid;
-  padding: 12px 0;
+  padding: 0.75rem 0;
   border-bottom: 1px solid var(--border);
   font-size: 1.02rem;
 }
@@ -739,20 +745,20 @@ button.button:focus-visible {
 /* ---------- FAQ ---------- */
 
 .faq h3 {
-  margin: 24px 0 4px;
+  margin: 1.5rem 0 0.25rem;
   color: var(--ink);
   font-size: 1.05rem;
   font-weight: 600;
 }
 
 .faq h2 + h3 {
-  margin-top: 16px;
+  margin-top: 1rem;
 }
 
 /* ---------- Footer ---------- */
 
 .site-footer {
-  padding: 40px 0;
+  padding: 2.5rem 0;
   background: var(--ink);
   color: #c9cfcc;
   font-size: 0.94rem;
@@ -760,7 +766,7 @@ button.button:focus-visible {
 }
 
 .site-footer p {
-  margin-bottom: 4px;
+  margin-bottom: 0.25rem;
 }
 
 .footer-name {
@@ -780,8 +786,8 @@ button.button:focus-visible {
 }
 
 noscript .container {
-  padding-top: 24px;
-  padding-bottom: 24px;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
 }
 
 .visually-hidden {
@@ -801,21 +807,21 @@ noscript .container {
 @media (min-width: 480px) {
   .org-about {
     flex-direction: row;
-    gap: 20px;
+    gap: 1.25rem;
   }
 }
 
 @media (min-width: 768px) {
   body {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 
   .hero {
-    padding: 96px 0;
+    padding: 6rem 0;
   }
 
   .funding {
-    padding: 32px;
+    padding: 2rem;
   }
 
   .total-amount {
@@ -823,7 +829,7 @@ noscript .container {
   }
 
   .band {
-    padding: 80px 0;
+    padding: 5rem 0;
   }
 
   .section-title {
@@ -843,7 +849,7 @@ noscript .container {
 
 @media (min-width: 1000px) {
   .hero-inner {
-    row-gap: 40px;
+    row-gap: 2.5rem;
   }
 
   .org-grid,
@@ -852,12 +858,12 @@ noscript .container {
   }
 
   .org .logo-box {
-    width: 136px;
-    height: 80px;
+    width: 8.5rem;
+    height: 5rem;
   }
 
   .partner .logo-box {
-    width: 120px;
-    height: 68px;
+    width: 7.5rem;
+    height: 4.25rem;
   }
 }
