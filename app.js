@@ -16,7 +16,7 @@ const NO_LINK_TEXT = "Donation link coming soon.";
 const NEW_TAB = " (opens in a new tab)";
 
 // Columns the page needs. Other columns in the sheet are ignored.
-const REQUIRED_COLUMNS = ["Organization", "Participants", "Goal", "Raised", "Donate link", "Show on site"];
+const REQUIRED_COLUMNS = ["Organization", "Goal", "Raised", "Donate link", "Show on site"];
 
 const HEIGHT_MESSAGE = "borderlandswfr:height";
 
@@ -47,7 +47,7 @@ const newsDate = new Intl.DateTimeFormat("en-US", {
 
 /* ---------- Formatting ---------- */
 
-// $100 stays "$100"; $402.14 stays "$402.14".
+// $100 stays "$100"; $388.86 stays "$388.86".
 function formatMoney(value) {
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value);
@@ -166,11 +166,6 @@ function readSheet(text) {
     const name = get("Organization");
     return {
       name,
-      // Optional columns are null when the sheet doesn't have them, so the page keeps its own text.
-      recert: header.includes("Recert") ? parseAmount(get("Recert"), name, "Recert") : null,
-      newCert: header.includes("Hybrid WFR") ? parseAmount(get("Hybrid WFR"), name, "Hybrid WFR") : null,
-      fullCost: header.includes("Full cost") ? parseAmount(get("Full cost"), name, "Full cost") : null,
-      participants: parseAmount(get("Participants"), name, "Participants"),
       goal: parseAmount(get("Goal"), name, "Goal"),
       raised: parseAmount(get("Raised"), name, "Raised"),
       donateLink: get("Donate link"),
@@ -182,9 +177,6 @@ function readSheet(text) {
   return {
     shown: records.filter((r) => r.name && r.show && !isTotal(r)),
     totalRow: records.find(isTotal) || null,
-    // Members attending, by organization name, from the Participants column.
-    // Includes rows not shown on the site, so partner blocks get their count too.
-    attending: new Map(records.filter((r) => r.name && !isTotal(r)).map((r) => [r.name, r.participants])),
   };
 }
 
@@ -268,17 +260,47 @@ function applyConfig(config) {
   });
 }
 
-// Fills the description's current numbers from the sheet's "Total" row:
-// registrants (Participants), recertifying (Recert), new (Hybrid WFR),
-// full cost (Full cost) and what is left to raise after each volunteer's
-// share (Goal). If the sheet can't be read, the numbers written in index.html stay.
-function applySheetTotals(totalRow) {
-  if (!totalRow) return;
-  document.querySelectorAll("[data-sheet]").forEach((node) => {
-    const value = totalRow[node.dataset.sheet];
-    if (value == null || !Number.isFinite(value)) return;
-    node.textContent = node.dataset.format === "whole" ? wholeDollars.format(value) : String(Math.round(value));
+// Reads enrollment from config.json, the only source of volunteer counts, and adds
+// up each row and the overall totals. Returns null, with a console note, if any
+// count is unusable, so the page never shows a total that leaves someone out.
+function readEnrollment(config) {
+  const list = config && config.enrollment;
+  const isCount = (n) => Number.isInteger(n) && n >= 0;
+  const isValid = (r) => r && typeof r.organization === "string" && r.organization && isCount(r.new) && isCount(r.recert);
+  if (!Array.isArray(list) || !list.length || !list.every(isValid)) {
+    console.error("enrollment in data/config.json needs an organization and whole numbers for new and recert in every row.");
+    return null;
+  }
+  const rows = list.map((r) => ({ organization: r.organization, new: r.new, recert: r.recert, total: r.new + r.recert }));
+  const sum = (key) => rows.reduce((total, r) => total + r[key], 0);
+  return { rows, new: sum("new"), recert: sum("recert"), total: sum("total") };
+}
+
+// Fills the description's current numbers: the enrollment totals, what those seats
+// cost, and what is left to raise after each volunteer pays their share.
+function renderEnrollmentSummary(enrollment, config) {
+  const fullCost =
+    enrollment.recert * config.seatCost.recertification + enrollment.new * config.seatCost.newCertification;
+  const values = { ...enrollment, fullCost, leftToRaise: fullCost - enrollment.total * config.participantShare };
+  const summary = document.getElementById("enrollment-summary");
+  summary.querySelectorAll("[data-enrollment]").forEach((node) => {
+    const value = values[node.dataset.enrollment];
+    node.textContent = node.dataset.format === "whole" ? wholeDollars.format(value) : String(value);
   });
+  summary.hidden = false;
+}
+
+// One row per enrollment entry, in the order listed, and a totals row at the bottom.
+function renderEnrollmentTable(enrollment) {
+  const table = document.getElementById("enrollment-table");
+  const tableRow = (label, counts) =>
+    el("tr", {}, [
+      el("th", { scope: "row", text: label }),
+      ...[counts.new, counts.recert, counts.total].map((n) => el("td", { text: String(n) })),
+    ]);
+  table.tBodies[0].replaceChildren(...enrollment.rows.map((r) => tableRow(r.organization, r)));
+  table.tFoot.replaceChildren(tableRow("Total", enrollment));
+  table.hidden = false;
 }
 
 // Plain paths to files on this site only, for example assets/photos/hero.jpg.
@@ -303,10 +325,11 @@ function applyHeroPhoto(config) {
   img.src = path;
 }
 
-// The total box uses the goal from config.json (totalGoal), and the raised amount
-// and volunteer count from the sheet's "Total" row. The organization count is the
-// number of organizations in orgs.json, the same list shown near the bottom of the page.
-function renderTotal(sheet, config, orgCount) {
+// The total box uses the goal (totalGoal) and volunteer count (enrollment) from
+// config.json, and the raised amount from the sheet's "Total" row. The organization
+// count is the number of organizations in orgs.json, the same list shown near the
+// bottom of the page.
+function renderTotal(sheet, config, orgCount, enrollment) {
   const box = document.getElementById("total-progress");
   const unavailable = () => box.replaceChildren(el("p", { class: "unavailable", text: FALLBACK_TEXT }));
 
@@ -322,10 +345,6 @@ function renderTotal(sheet, config, orgCount) {
   }
 
   const raised = sheet.totalRow.raised;
-  const volunteers = sheet.totalRow.participants;
-  const who = `${volunteers} ${plural(volunteers, "volunteer", "volunteers")}`;
-  const from = orgCount > 0 ? ` from ${orgCount} ${plural(orgCount, "organization", "organizations")}` : "";
-
   const parts = [
     el("p", {
       class: "total-amount",
@@ -334,12 +353,19 @@ function renderTotal(sheet, config, orgCount) {
     progressBar(raised, goal, "Combined progress for all organizations", true),
     goalLine(goal, config.fullEnrollment),
     el("p", { class: "pct", text: `${formatPercent(percentOf(raised, goal))} funded` }),
-    el("p", {
-      class: "total-meta",
-      text: `${who}${from} ${volunteers === 1 ? "is" : "are"} training this year.`,
-    }),
+    enrollment ? trainingLine(enrollment.total, orgCount) : null,
   ];
   box.replaceChildren(...parts.filter(Boolean));
+}
+
+// "57 volunteers from a coalition of 12 organizations are training this year."
+function trainingLine(volunteers, orgCount) {
+  const who = `${volunteers} ${plural(volunteers, "volunteer", "volunteers")}`;
+  const from = orgCount > 0 ? ` from a coalition of ${orgCount} ${plural(orgCount, "organization", "organizations")}` : "";
+  return el("p", {
+    class: "total-meta",
+    text: `${who}${from} ${volunteers === 1 ? "is" : "are"} training this year.`,
+  });
 }
 
 // "Our goal of $33,668 covers full enrollment: 30 volunteers recertifying and
@@ -397,13 +423,24 @@ function logoBox(org) {
   return box;
 }
 
-// "21 members are attending this year’s training." Left out when the count is 0 or unknown.
+// "20 members are attending this year’s training." Left out when the count is 0 or unknown.
 function attendingLine(count) {
   if (!Number.isInteger(count) || count <= 0) return null;
   return el("p", { class: "org-attending" }, [
     el("strong", { text: String(count) }),
     ` ${plural(count, "member", "members")} ${count === 1 ? "is" : "are"} attending this year’s training.`,
   ]);
+}
+
+// "Fiscally sponsored by Weaving Earth." with a link to the sponsor's page about the organization.
+function sponsorLine(sponsor) {
+  if (!sponsor) return null;
+  const url = safeUrl(sponsor.url);
+  if (!sponsor.name || !url) {
+    console.warn(`fiscalSponsor needs a name and an https link: ${JSON.stringify(sponsor)}`);
+    return null;
+  }
+  return el("p", { class: "org-sponsor" }, ["Fiscally sponsored by ", externalLink(url, sponsor.name), "."]);
 }
 
 function aboutBlock(org, headingId, attending) {
@@ -414,6 +451,7 @@ function aboutBlock(org, headingId, attending) {
     el("div", { class: "org-text" }, [
       el("h3", { id: headingId, text: org.name }),
       org.description ? el("p", { text: org.description }) : null,
+      sponsorLine(org.fiscalSponsor),
       attendingLine(attending),
       website ? externalLink(website, org.linkText || `Visit ${possessive(org.name)} website`) : null,
     ]),
@@ -460,16 +498,15 @@ function orgCardOf(org, row, withProgress, attending) {
 // Sheet failed: the "fundraiser" flag in orgs.json decides, so the layout stays right.
 // listOnly organizations only appear in the name list, unless the sheet shows them;
 // then they get a progress block with their name and website, but no logo or description.
-// Members attending come from the sheet's Participants column when the sheet loads
-// (attending is its Map by name), and from "attending" in orgs.json when it doesn't.
-function renderOrgs(orgs, rows, attending) {
+// Members attending come from enrollment in config.json, matched by name.
+function renderOrgs(orgs, rows, enrollment) {
   const grid = document.getElementById("org-grid");
   const partnerGrid = document.getElementById("partner-grid");
   const fundraisers = [];
   const partners = [];
   const nameAndLinkOnly = (org) => ({ name: org.name, website: org.website, linkText: org.linkText });
-  const countFor = (org) => (attending ? attending.get(org.name) : org.attending);
-  const orgCard = (org, row, withProgress) => orgCardOf(org, row, withProgress, countFor(org));
+  const attending = new Map((enrollment ? enrollment.rows : []).map((r) => [r.organization, r.total]));
+  const orgCard = (org, row, withProgress) => orgCardOf(org, row, withProgress, attending.get(org.name));
 
   if (rows) {
     const byName = new Map(rows.map((r) => [r.name, r]));
@@ -500,30 +537,6 @@ function renderOrgs(orgs, rows, attending) {
 
   partnerGrid.replaceChildren(...partners);
   document.getElementById("partners").hidden = partners.length === 0;
-}
-
-// Each organization's "attending" in orgs.json is only shown when the sheet can't be read.
-// Warn if it drifts from the sheet's Participants column, so it stays a good fallback.
-function checkAttending(orgs, attending) {
-  if (!attending) return;
-  for (const org of orgs) {
-    if (org.attending == null || !attending.has(org.name)) continue;
-    if (attending.get(org.name) !== org.attending) {
-      console.warn(`orgs.json says ${org.attending} attending for "${org.name}", but the sheet says ${attending.get(org.name)}.`);
-    }
-  }
-}
-
-// The description's volunteer counts come from config.json. Warn if they drift from the sheet.
-function checkVolunteerCounts(config, totalRow) {
-  if (!config || !config.volunteers || !totalRow || totalRow.recert == null || totalRow.newCert == null) return;
-  const { recertifying, newCertification } = config.volunteers;
-  if (totalRow.recert !== recertifying || totalRow.newCert !== newCertification) {
-    console.warn(
-      `config.json says ${recertifying} recertifying and ${newCertification} new, ` +
-        `but the sheet's Total row says ${totalRow.recert} and ${totalRow.newCert}.`
-    );
-  }
 }
 
 /* ---------- Why this training matters ---------- */
@@ -859,6 +872,12 @@ async function main() {
     console.error("Could not load data/config.json.", configResult.reason);
   }
 
+  const enrollment = readEnrollment(config);
+  if (enrollment) {
+    renderEnrollmentSummary(enrollment, config);
+    renderEnrollmentTable(enrollment);
+  }
+
   let orgs = [];
   if (orgsResult.status === "fulfilled") {
     orgs = Array.isArray(orgsResult.value.organizations) ? orgsResult.value.organizations : [];
@@ -870,7 +889,6 @@ async function main() {
   try {
     if (!config || !config.csvUrl) throw new Error("No csvUrl in data/config.json.");
     sheet = readSheet(await fetchText(config.csvUrl));
-    checkVolunteerCounts(config, sheet.totalRow);
   } catch (err) {
     console.error("Progress totals could not be loaded.", err);
   }
@@ -881,10 +899,8 @@ async function main() {
     rows = null;
   }
 
-  applySheetTotals(sheet && sheet.totalRow);
-  renderTotal(sheet, config, orgs.length);
-  checkAttending(orgs, sheet && sheet.attending);
-  renderOrgs(orgs, rows, sheet ? sheet.attending : null);
+  renderTotal(sheet, config, orgs.length, enrollment);
+  renderOrgs(orgs, rows, enrollment);
   renderOrgList(orgs);
   fillBars();
 }

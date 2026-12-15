@@ -1,29 +1,33 @@
 {
   "_howToEdit": [
-    "csvUrl: the 'By Org' tab published to the web as CSV. dev/by-org-sample.csv is a local copy for testing only; replace it with the published link before going live.",
-    "totalGoal: the goal shown in the total box. The total raised and the volunteer count come from the row named Total in the sheet.",
+    "csvUrl: where the page reads each organization's goal, amount raised, donate link and Show on site. Normally data/fundraising.csv, updated by hand.",
+    "totalGoal: the goal shown in the total box. The total raised comes from the row named Total in data/fundraising.csv.",
     "fullEnrollment: the seat counts the total goal covers. They build the line under the total bar: recert volunteers recertifying and new volunteers getting certified for the first time.",
-    "seatCost: the full price of one seat. participantShare: what each volunteer pays.",
-    "volunteers: backup counts for the description, used only if the sheet can't be read. When it loads, the description uses the sheet's Total row.",
+    "seatCost: the full price of one seat, from the Budget tab of the sheet (Full cost per recert seat and Full cost per Hybrid WFR seat). Fixed costs are split across everyone enrolled, so update these two prices whenever enrollment changes. participantShare: what each volunteer pays.",
+    "enrollment: how many volunteers are registered, by organization. This is the only place to change enrollment numbers. The page adds up the totals and works out the training cost from seatCost and participantShare. organization must match the name in data/orgs.json exactly for the count to show in that organization's block. Counts only, no names of people.",
     "contactEmail: shown in the footer.",
     "heroPhoto: the photo behind the title, for example assets/photos/hero.jpg. Leave it empty for a plain dark background."
   ],
   "heroPhoto": "assets/photos/hero.jpg",
-  "csvUrl": "dev/by-org-sample.csv",
+  "csvUrl": "data/fundraising.csv",
   "totalGoal": 33668,
   "fullEnrollment": {
     "recert": 30,
     "new": 30
   },
   "seatCost": {
-    "recertification": 402.14,
-    "newCertification": 786.14
+    "recertification": 388.86,
+    "newCertification": 772.86
   },
   "participantShare": 100,
-  "volunteers": {
-    "recertifying": 27,
-    "newCertification": 23
-  },
+  "enrollment": [
+    { "organization": "No More Deaths", "new": 11, "recert": 9 },
+    { "organization": "Borderlands Relief Collective", "new": 3, "recert": 10 },
+    { "organization": "Border Angels", "new": 5, "recert": 5 },
+    { "organization": "Solidarity Field School", "new": 4, "recert": 3 },
+    { "organization": "Ajo Samaritans", "new": 1, "recert": 1 },
+    { "organization": "Other groups and independent volunteers", "new": 4, "recert": 1 }
+  ],
   "coalitionName": "Borderlands Wilderness First Responder Training",
-  "contactEmail": "contact@example.org"
+  "contactEmail": "borderlandsWFR@gmail.com"
 }

@@ -9,8 +9,8 @@
   <link rel="preload" href="assets/fonts/montserrat-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Change the v= number after editing styles.css or app.js, so browsers load the new file right away. -->
-  <link rel="stylesheet" href="styles.css?v=2026-12-09b">
-  <script src="app.js?v=2026-12-09b" defer></script>
+  <link rel="stylesheet" href="styles.css?v=2026-12-14">
+  <script src="app.js?v=2026-12-14" defer></script>
 </head>
 <body>
   <div class="page">
@@ -23,7 +23,8 @@
           <p class="hero-lead">Every year, people die crossing the deserts and mountains along the U.S.-Mexico border, most often from heat, dehydration, and injuries far from any help. Volunteers from border aid organizations across the southern border hike these remote trails to leave water and supplies, often hours from medical care. When someone is hurt or in distress, volunteers are often the first people to reach them. Wilderness First Responder (WFR) training prepares them to respond, whether it is a person they find on the trail or someone on their own team.</p>
           <p>The training is taught by NOLS. In 2025, 30 volunteers from six organizations were certified: Border Angels, Borderlands Relief Collective, No More Deaths, Ajo Samaritans, Águilas del Desierto, and Mutual Aid Disaster Relief (MADR).</p>
           <p class="hero-where">This year's training will be in Ajo, Arizona. It will be the largest collaboration yet among border aid organizations.</p>
-          <p class="hero-now">So far, <span data-sheet="participants">50</span> volunteers have registered: <span data-config="volunteers.recertifying" data-sheet="recert">27</span> recertifying and <span data-config="volunteers.newCertification" data-sheet="newCert">23</span> getting certified for the first time. Their training costs <span data-sheet="fullCost" data-format="whole">$28,939</span>. Each volunteer pays <span data-config="participantShare" data-format="money">$100</span> toward their own seat, so <span data-sheet="goal" data-format="whole">$23,939</span> is left to raise for them. Each organization is raising money for its own volunteers.</p>
+          <!-- Numbers come from enrollment in data/config.json. Stays hidden until app.js fills them in. -->
+          <p class="hero-now" id="enrollment-summary" hidden>So far, <span data-enrollment="total"></span> volunteers have registered: <span data-enrollment="recert"></span> recertifying and <span data-enrollment="new"></span> getting certified for the first time. Their training costs <span data-enrollment="fullCost" data-format="whole"></span>. Each volunteer pays <span data-config="participantShare" data-format="money">$100</span> toward their own seat, so <span data-enrollment="leftToRaise" data-format="whole"></span> is left to raise for them. Each organization is raising money for its own volunteers.</p>
         </div>
 
         <!-- Filled from data/resources.json by app.js. Stays hidden if that file has no cards. -->
@@ -60,8 +61,22 @@
 
       <section class="band org-list-section" id="org-list-section" aria-labelledby="org-list-heading" hidden>
         <div class="container">
-          <h2 id="org-list-heading" class="section-title">Volunteers training this year come from</h2>
+          <h2 id="org-list-heading" class="section-title">Coalition organizations</h2>
           <ul class="org-list" id="org-list"></ul>
+          <!-- Filled from enrollment in data/config.json by app.js. -->
+          <table class="enrollment-table" id="enrollment-table" hidden>
+            <caption>Registered volunteers by organization</caption>
+            <thead>
+              <tr>
+                <th scope="col">Organization</th>
+                <th scope="col">New WFR</th>
+                <th scope="col">Recert</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
         </div>
       </section>
 
@@ -83,13 +98,13 @@
           <h2 id="faq-heading" class="section-title">Questions</h2>
 
           <h3>Who receives my donation?</h3>
-          <p>The organization you choose. Your receipt comes from them.</p>
+          <p>The organization you choose.</p>
 
           <h3>Is my gift tax-deductible?</h3>
           <p>Check the donation page of the organization you give to.</p>
 
           <h3>What does one seat cost?</h3>
-          <p>A recertification is <span data-config="seatCost.recertification" data-format="money">$402.14</span> and a new certification is <span data-config="seatCost.newCertification" data-format="money">$786.14</span>. Each volunteer pays <span data-config="participantShare" data-format="money">$100</span> of that.</p>
+          <p>A recertification is <span data-config="seatCost.recertification" data-format="money">$388.86</span> and a new certification is <span data-config="seatCost.newCertification" data-format="money">$772.86</span>. Each volunteer pays <span data-config="participantShare" data-format="money">$100</span> of that.</p>
 
           <h3>What happens if an organization falls short?</h3>
           <p>Recertifications are funded first, because a lapsed certification means retaking the full course.</p>
@@ -100,7 +115,7 @@
     <footer class="site-footer">
       <div class="container">
         <p class="footer-name" data-config="coalitionName">Borderlands Wilderness First Responder Training</p>
-        <p>Contact: <a data-config="contactEmail" href="mailto:contact@example.org">contact@example.org</a></p>
+        <p>Contact: <a data-config="contactEmail" href="mailto:borderlandsWFR@gmail.com">borderlandsWFR@gmail.com</a></p>
         <p>Totals are updated weekly.</p>
       </div>
     </footer>

@@ -710,7 +710,7 @@ button.button:focus-visible {
   font-size: 0.92rem;
 }
 
-/* ---------- Every organization with volunteers training ---------- */
+/* ---------- Every organization in the coalition ---------- */
 
 .org-list-section .section-title {
   margin-bottom: 1.25rem;
@@ -740,6 +740,52 @@ button.button:focus-visible {
   .org-list {
     columns: 3;
   }
+}
+
+/* ---------- Enrollment by organization ---------- */
+
+.enrollment-table {
+  width: 100%;
+  margin-top: 2.5rem;
+  border-collapse: collapse;
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.enrollment-table caption {
+  padding-bottom: 0.5rem;
+  color: var(--ink);
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.enrollment-table th,
+.enrollment-table td {
+  padding: 0.75rem 0 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  text-align: right;
+}
+
+.enrollment-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.enrollment-table thead th {
+  color: var(--muted);
+  font-size: 0.94rem;
+  vertical-align: bottom;
+}
+
+.enrollment-table tfoot th,
+.enrollment-table tfoot td {
+  border-top: 2px solid var(--ink);
+  border-bottom: 0;
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* ---------- FAQ ---------- */

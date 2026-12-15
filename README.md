@@ -6,44 +6,63 @@ Live page: https://www.osvaldoruiz.com/borderlandswfr/
 
 ## How the page gets its numbers
 
-The page reads the "By Org" tab of the committee's Google Sheet each time someone opens it. The sheet is published to the web as CSV, and the page draws its own bars from that data. Nobody needs to touch the code to update totals.
+Every number on the page lives in this repository and is updated by hand:
+
+- **Money:** each organization's goal, amount raised and donate link, and whether it shows a progress bar, are in `data/fundraising.csv`.
+- **Enrollment:** how many volunteers are registered, by organization, is in `data/config.json`.
+
+The committee's budget sheet stays private. When its numbers change, copy them into these two files.
 
 ## Update the totals
 
-1. Open the Google Sheet and go to the "By Org" tab.
-2. Change the **Raised** number for the organization.
-3. That's it. The page picks up the new number the next time it loads. Google can take about 5 minutes to refresh the published copy.
+1. Open `data/fundraising.csv`.
+2. Change **Raised** on the organization's row. Then change **Raised** on the row named **Total** to the sum of the column.
+3. Commit the change. The live page shows it within a few minutes.
 
 **The combined total at the top** works like this:
 
 - The amount raised is the **Raised** value in the row named **Total**.
 - The goal is `totalGoal` in `data/config.json` (currently 33,668). Change it there.
 - The line under the bar ("Our goal of $33,668 covers full enrollment: 30 volunteers recertifying and 30 getting certified for the first time.") is built from `totalGoal` and `fullEnrollment` (`recert` and `new`) in `data/config.json`.
-- The volunteer count is the **Participants** value in the row named **Total**.
-- The organization count is the number of organizations in `data/orgs.json`, which is the same list shown under "Volunteers training this year come from".
+- The volunteer count is the sum of `enrollment` in `data/config.json`.
+- The organization count is the number of organizations in `data/orgs.json`, which is the same list shown under "Coalition organizations".
 
-**The description at the top** also reads the row named **Total**: the number registered (**Participants**), how many are recertifying (**Recert**) and new (**Hybrid WFR**), the full cost (**Full cost**), and what is left to raise after each volunteer's $100 (**Goal**). If the sheet can't be read, the numbers written in `index.html` show instead, so update those now and then.
-
-If the sheet has no row named exactly `Total`, the total box shows "Progress totals are not available right now." The organization boxes keep working.
+If the file has no row named exactly `Total`, the total box shows "Progress totals are not available right now." The organization boxes keep working.
 
 **Each organization's box** uses its own row:
 
-- **Goal** and **Raised** for the progress bar.
-- **Participants** for the line under the description ("21 members are attending this year's training."). No line shows when it's 0. If the sheet can't be read, the `attending` number in `data/orgs.json` shows instead, so update those now and then. The browser console notes any that don't match the sheet.
+- **Goal** and **Raised** for the progress bar. The goal is what is left to raise for the organization's volunteers after their own $100 shares.
 - **Donate link** is where the "Donate to [Org]" button goes. It must start with `https://`. If it's blank or doesn't start with `https://`, the page shows "Donation link coming soon." instead of a button.
 - **Show on site** set to `TRUE` gives the organization a progress block. `FALSE` leaves it out.
 
-Values can stay formatted the way the sheet shows them (`$10,569.02`, `-` for zero, `TRUE` / `FALSE`).
+Amounts can be plain numbers (`10001.26`) or written as money in quotes (`"$10,001.26"`). A `-` counts as zero.
+
+## Update the enrollment numbers
+
+All volunteer counts come from `enrollment` in `data/config.json`. Change `new` (first-time certifications) and `recert` (recertifications) for each organization, and the page updates everything else:
+
+- The description at the top: how many have registered, how many are recertifying and new, what their training costs, and what is left to raise after each volunteer's share. The costs use `seatCost` and `participantShare` in the same file.
+- The line under each organization's description ("20 members are attending this year's training."). `organization` must match the name in `data/orgs.json` exactly. Organizations not listed in `enrollment` show no line.
+- The volunteer count in the total box.
+- The "Registered volunteers by organization" table, including its totals.
+
+Seat prices change when enrollment changes, because the instructor, venue and financial aid costs are split across everyone enrolled. So do these together:
+
+1. In the budget sheet, update the enrollment counts. It works out the new seat prices and each organization's goal.
+2. In `data/config.json`, update `enrollment`, then copy **Full cost per recert seat** and **Full cost per Hybrid WFR seat** into `seatCost`.
+3. In `data/fundraising.csv`, copy each organization's new **Goal**, and the overall amount to raise into the **Total** row.
+
+Only put counts in this file, never names or survey answers.
 
 ## Change the words on the page
 
 | What | Where |
 |---|---|
 | Title, program description, section headings, questions and answers, footer line | `index.html` |
-| An organization's description, website, or link text | `data/orgs.json` |
+| An organization's description, website, link text, or fiscal sponsor | `data/orgs.json` |
 | The cards under "Why this training matters" | `data/resources.json` |
 | The articles under "In the news" | `data/news.json` |
-| Seat costs, the amount each volunteer pays, the volunteer counts in the description, contact email | `data/config.json` |
+| Seat costs, the amount each volunteer pays, enrollment numbers, contact email | `data/config.json` |
 
 Writing rules for this page: short, plain sentences. No em dashes, emojis, or exclamation points. Don't name or picture volunteers or migrants.
 
@@ -91,20 +110,20 @@ The row moves slowly on its own and loops. It stops while someone hovers over it
 
 ## Add an organization
 
-**To list it by name only** (no logo or description), add an entry to `data/orgs.json` with `"listOnly": true`, its name, and its website (or `null` if there is no confirmed official site). It appears in the "Volunteers training this year come from" list and counts toward the organization number in the total box.
+**To list it by name only** (no logo or description), add an entry to `data/orgs.json` with `"listOnly": true`, its name, and its website (or `null` if there is no confirmed official site). It appears in the "Coalition organizations" list and counts toward the organization number in the total box.
 
 **To give it a full block with a logo and description:**
 
 1. Save its logo in `assets/logos/` (SVG if they have one, otherwise a PNG or JPG). Only use a logo and description the organization has approved.
 2. Add an entry to `data/orgs.json`. Copy an existing entry and change each field. The comments at the top of that file explain each one.
-3. In the sheet, add a row with the **exact same name** in the Organization column. Set **Show on site** to `TRUE` if they are fundraising this cycle.
+3. In `data/fundraising.csv`, add a row with the **exact same name** in the Organization column. Set **Show on site** to `TRUE` if they are fundraising this cycle.
 
-An organization in `orgs.json` that has no `TRUE` row in the sheet appears under "Also part of the coalition", with no progress bar or donate button. List-only organizations never get a block of their own, unless the sheet shows them with `TRUE`; then they get a progress block with just their name and website link.
+An organization in `orgs.json` that has no `TRUE` row in `data/fundraising.csv` appears under "Also part of the coalition", with no progress bar or donate button. List-only organizations never get a block of their own, unless `data/fundraising.csv` shows them with `TRUE`; then they get a progress block with just their name and website link.
 
 ## Remove an organization
 
 1. Delete its entry from `data/orgs.json`.
-2. Set **Show on site** to `FALSE` in the sheet, or delete the row.
+2. Set **Show on site** to `FALSE` in `data/fundraising.csv`, or delete the row.
 3. Delete its logo from `assets/logos/` if nothing else uses it.
 
 To move an organization from the grid to "Also part of the coalition", just set **Show on site** to `FALSE`.
@@ -120,11 +139,9 @@ To move an organization from the grid to "Also part of the coalition", just set 
 
 The page tells the iframe how tall it is, and the iframe resizes to fit. All links open in a new tab, so visitors stay on your site. Don't add a `sandbox` attribute to the iframe, because that blocks new tabs.
 
-## Publish the sheet as CSV (one time)
+## Use a published Google Sheet instead (optional)
 
-1. In the Google Sheet: File > Share > Publish to web.
-2. Choose the "By Org" tab and "Comma-separated values (.csv)", then click Publish.
-3. Copy the link and paste it as `csvUrl` in `data/config.json`.
+`csvUrl` in `data/config.json` can also point to a Google Sheet tab published to the web as CSV (File > Share > Publish to web), with the columns Organization, Goal, Raised, Donate link and Show on site. Anyone with that link can read the tab.
 
 ## Preview on your computer
 
@@ -139,8 +156,8 @@ Then open http://localhost:8000.
 
 ## If something looks wrong
 
-- **"Progress totals are not available right now."** The page couldn't read the sheet. Check that the sheet is still published and that `csvUrl` in `data/config.json` is correct.
-- **An organization is missing from the grid.** Check that its name in the sheet matches `data/orgs.json` exactly, and that **Show on site** is `TRUE`.
+- **"Progress totals are not available right now."** The page couldn't read `data/fundraising.csv`, or the file has no row named `Total`. Check the file, and that `csvUrl` in `data/config.json` is `data/fundraising.csv`.
+- **An organization is missing from the grid.** Check that its name in `data/fundraising.csv` matches `data/orgs.json` exactly, and that **Show on site** is `TRUE`.
 - Open the browser's developer console on the page. It logs a plain-language note for each problem it finds, such as a missing donate link or a name that doesn't match.
 
 ## Files
@@ -152,7 +169,8 @@ app.js            reads the data and draws the page
 data/orgs.json    organizations: names, links, logos, descriptions, sources
 data/resources.json  cards under "Why this training matters": title, credit, description, link, drawing
 data/news.json    articles under "In the news": outlet, headline, date, link
-data/config.json  sheet link, seat costs, volunteer counts, contact email
+data/config.json  goal, seat costs, enrollment numbers, contact email
+data/fundraising.csv  each organization's goal, amount raised, donate link
 assets/logos/     organization logos
 assets/graphics/  drawings for the "Why this training matters" cards
 assets/photos/    photos (set the one at the top in data/config.json; hero-full.jpg is the uncropped original, not loaded)
