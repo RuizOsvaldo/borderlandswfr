@@ -174,6 +174,7 @@ data/fundraising.csv  each organization's goal, amount raised, donate link
 assets/logos/     organization logos
 assets/graphics/  drawings for the "Why this training matters" cards
 assets/photos/    photos (set the one at the top in data/config.json; hero-full.jpg is the uncropped original, not loaded)
+assets/icons/     the browser tab icon: a white first-aid cross on the page's green (favicon.svg, plus PNG copies for older browsers and iPhone home screens)
 assets/fonts/     Montserrat and Lato, served from this site (SIL Open Font License)
 embed.html        code partners paste into their sites
 ```
