@@ -2,7 +2,7 @@
 
 One public page for Borderlands Wilderness First Responder Training. It shows the combined total, each organization's progress, and links to each organization's own website and donation page. Partners embed the same page on their own sites, so every site shows the same numbers.
 
-Live page: https://www.osvaldoruiz.com/borderlandswfr/
+Live page: https://borderlandswfr.org/
 
 ## How the page gets its numbers
 
