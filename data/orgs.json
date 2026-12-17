@@ -129,10 +129,13 @@
     },
     {
       "name": "Mutual Aid Disaster Relief",
-      "listOnly": true,
+      "fundraiser": true,
       "website": "https://mutualaiddisasterrelief.org",
+      "logo": null,
+      "description": "Mutual Aid Disaster Relief has paid for its own volunteers' training.",
       "sources": {
-        "website": "https://mutualaiddisasterrelief.org/"
+        "website": "https://mutualaiddisasterrelief.org/",
+        "description": "From the coalition organizers, December 2026."
       }
     },
     {
