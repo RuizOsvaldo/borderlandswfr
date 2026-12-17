@@ -22,8 +22,7 @@ The committee's budget sheet stays private. When its numbers change, copy them i
 **The combined total at the top** works like this:
 
 - The amount raised is the **Raised** value in the row named **Total**.
-- The goal is `totalGoal` in `data/config.json` (currently 33,668). Change it there.
-- The line under the bar ("Our goal of $33,668 covers full enrollment: 30 volunteers recertifying and 30 getting certified for the first time.") is built from `totalGoal` and `fullEnrollment` (`recert` and `new`) in `data/config.json`.
+- The goal is `totalGoal` in `data/config.json` (currently 38,800). Change it there. Keep it equal to the sum of the **Goal** column and the **Total** row's Goal. The description at the top shows it too.
 - The volunteer count is the sum of `enrollment` in `data/config.json`.
 - The organization count is the number of organizations in `data/orgs.json`, which is the same list shown under "Coalition organizations".
 
@@ -31,26 +30,27 @@ If the file has no row named exactly `Total`, the total box shows "Progress tota
 
 **Each organization's box** uses its own row:
 
-- **Goal** and **Raised** for the progress bar. The goal is what is left to raise for the organization's volunteers after their own $100 shares.
+- **Goal** and **Raised** for the progress bar. The goal is the total cost for the organization's volunteers, rounded up to the next $100.
 - **Donate link** is where the "Donate to [Org]" button goes. It must start with `https://`. If it's blank or doesn't start with `https://`, the page shows "Donation link coming soon." instead of a button.
+- **Fully funded:** when Raised is equal to or more than Goal, the box shows "Fully funded." in place of the donate button, even if there is a donate link. Also add that amount to the `Total` row's Raised, since the total box reads only that row.
 - **Show on site** set to `TRUE` gives the organization a progress block. `FALSE` leaves it out.
 
-Amounts can be plain numbers (`10001.26`) or written as money in quotes (`"$10,001.26"`). A `-` counts as zero.
+Amounts can be plain numbers (`11800`) or written as money in quotes (`"$11,800"`). A `-` counts as zero.
 
 ## Update the enrollment numbers
 
 All volunteer counts come from `enrollment` in `data/config.json`. Change `new` (first-time certifications) and `recert` (recertifications) for each organization, and the page updates everything else:
 
-- The description at the top: how many have registered, how many are recertifying and new, what their training costs, and what is left to raise after each volunteer's share. The costs use `seatCost` and `participantShare` in the same file.
+- The description at the top: how many have registered, and how many are recertifying and new. The same paragraph shows the total cost (`totalGoal`) and the deposit each volunteer pays (`deposit`) from the same file.
 - The line under each organization's description ("20 members are attending this year's training."). `organization` must match the name in `data/orgs.json` exactly. Organizations not listed in `enrollment` show no line.
 - The volunteer count in the total box.
 - The "Registered volunteers by organization" table, including its totals.
 
 Seat prices change when enrollment changes, because the instructor, venue and financial aid costs are split across everyone enrolled. So do these together:
 
-1. In the budget sheet, update the enrollment counts. It works out the new seat prices and each organization's goal.
-2. In `data/config.json`, update `enrollment`, then copy **Full cost per recert seat** and **Full cost per Hybrid WFR seat** into `seatCost`.
-3. In `data/fundraising.csv`, copy each organization's new **Goal**, and the overall amount to raise into the **Total** row.
+1. In the budget sheet, update the enrollment counts. It works out the new seat prices and each organization's total cost.
+2. In `data/config.json`, update `enrollment`, then copy the new recert and new-certification seat prices into `seatCost`.
+3. In `data/fundraising.csv`, set each organization's **Goal** to its total cost rounded up to the next $100. Put the sum of those goals in the **Total** row's Goal and in `totalGoal` in `data/config.json`.
 
 Only put counts in this file, never names or survey answers.
 
@@ -62,7 +62,7 @@ Only put counts in this file, never names or survey answers.
 | An organization's description, website, link text, or fiscal sponsor | `data/orgs.json` |
 | The cards under "Why this training matters" | `data/resources.json` |
 | The articles under "In the news" | `data/news.json` |
-| Seat costs, the amount each volunteer pays, enrollment numbers, contact email | `data/config.json` |
+| Total cost, seat costs, the deposit, enrollment numbers, contact email | `data/config.json` |
 
 Writing rules for this page: short, plain sentences. No em dashes, emojis, or exclamation points. Don't name or picture volunteers or migrants.
 

@@ -12,14 +12,27 @@
   ],
   "organizations": [
     {
-      "name": "No More Deaths",
+      "name": "No More Deaths Tucson",
       "fundraiser": true,
       "website": "https://nomoredeaths.org",
+      "linkText": "Visit the No More Deaths website",
       "logo": "assets/logos/no-more-deaths.png",
       "description": "No More Deaths is a volunteer humanitarian group based in southern Arizona. Volunteers spend time in the desert year-round, leaving water, food, and supplies on remote trails and giving first aid to people who need it.",
       "sources": {
         "logo": "https://nomoredeaths.org/wp-content/uploads/2016/11/nmd-favicon-gallon-1.png",
         "description": "https://nomoredeaths.org/about-no-more-deaths/"
+      }
+    },
+    {
+      "name": "No More Deaths Phoenix",
+      "fundraiser": true,
+      "website": "https://nomoredeaths.org",
+      "linkText": "Visit the No More Deaths website",
+      "logo": "assets/logos/no-more-deaths.png",
+      "description": "Volunteers with No More Deaths in the Phoenix area. The group is covering the full cost of its own volunteers' training.",
+      "sources": {
+        "logo": "https://nomoredeaths.org/wp-content/uploads/2016/11/nmd-favicon-gallon-1.png",
+        "description": "From the coalition organizers, December 2026. No More Deaths' website has no page about a Phoenix group."
       }
     },
     {

@@ -13,6 +13,7 @@ const RESOURCES_URL = "data/resources.json";
 
 const FALLBACK_TEXT = "Progress totals are not available right now.";
 const NO_LINK_TEXT = "Donation link coming soon.";
+const FUNDED_TEXT = "Fully funded.";
 const NEW_TAB = " (opens in a new tab)";
 
 // Columns the page needs. Other columns in the sheet are ignored.
@@ -276,16 +277,12 @@ function readEnrollment(config) {
   return { rows, new: sum("new"), recert: sum("recert"), total: sum("total") };
 }
 
-// Fills the description's current numbers: the enrollment totals, what those seats
-// cost, and what is left to raise after each volunteer pays their share.
-function renderEnrollmentSummary(enrollment, config) {
-  const fullCost =
-    enrollment.recert * config.seatCost.recertification + enrollment.new * config.seatCost.newCertification;
-  const values = { ...enrollment, fullCost, leftToRaise: fullCost - enrollment.total * config.participantShare };
+// Fills the description's volunteer counts. Its total cost and deposit come
+// from config.json through applyConfig.
+function renderEnrollmentSummary(enrollment) {
   const summary = document.getElementById("enrollment-summary");
   summary.querySelectorAll("[data-enrollment]").forEach((node) => {
-    const value = values[node.dataset.enrollment];
-    node.textContent = node.dataset.format === "whole" ? wholeDollars.format(value) : String(value);
+    node.textContent = String(enrollment[node.dataset.enrollment]);
   });
   summary.hidden = false;
 }
@@ -351,7 +348,6 @@ function renderTotal(sheet, config, orgCount, enrollment) {
       text: `${wholeDollars.format(raised)} raised of ${wholeDollars.format(goal)} needed`,
     }),
     progressBar(raised, goal, "Combined progress for all organizations", true),
-    goalLine(goal, config.fullEnrollment),
     el("p", { class: "pct", text: `${formatPercent(percentOf(raised, goal))} funded` }),
     enrollment ? trainingLine(enrollment.total, orgCount) : null,
   ];
@@ -365,24 +361,6 @@ function trainingLine(volunteers, orgCount) {
   return el("p", {
     class: "total-meta",
     text: `${who}${from} ${volunteers === 1 ? "is" : "are"} training this year.`,
-  });
-}
-
-// "Our goal of $33,668 covers full enrollment: 30 volunteers recertifying and
-// 30 getting certified for the first time." Built from totalGoal and fullEnrollment
-// in config.json. Left out, with a console note, if the counts are missing.
-function goalLine(goal, enrollment) {
-  const recert = Number(enrollment && enrollment.recert);
-  const fresh = Number(enrollment && enrollment.new);
-  if (!Number.isInteger(recert) || !Number.isInteger(fresh) || recert < 0 || fresh < 0) {
-    console.warn("fullEnrollment in data/config.json needs whole numbers for recert and new. Skipping the goal line.");
-    return null;
-  }
-  return el("p", {
-    class: "total-meta total-goal",
-    text:
-      `Our goal of ${wholeDollars.format(goal)} covers full enrollment: ` +
-      `${recert} ${plural(recert, "volunteer", "volunteers")} recertifying and ${fresh} getting certified for the first time.`,
   });
 }
 
@@ -472,6 +450,12 @@ function progressBlock(org, row) {
     progressBar(row.raised, row.goal, `${org.name} funding progress`),
     el("p", { class: "pct", text: `${formatPercent(percentOf(row.raised, row.goal))} funded` })
   );
+  // Fully funded: say so in place of the donate button, so no one gives
+  // to a goal that is already met.
+  if (row.goal > 0 && row.raised >= row.goal) {
+    block.append(el("p", { class: "funded-note", text: FUNDED_TEXT }));
+    return block;
+  }
   const donate = safeUrl(row.donateLink);
   if (donate) {
     block.append(externalLink(donate, `Donate to ${org.name}`, "button"));
@@ -874,7 +858,7 @@ async function main() {
 
   const enrollment = readEnrollment(config);
   if (enrollment) {
-    renderEnrollmentSummary(enrollment, config);
+    renderEnrollmentSummary(enrollment);
     renderEnrollmentTable(enrollment);
   }
 

@@ -330,11 +330,6 @@ button.button:focus-visible {
   color: #dcdcdc;
 }
 
-/* The full-enrollment line sits right under the bar */
-.total-goal {
-  margin-top: 0.625rem;
-}
-
 .funding .button {
   margin-top: 1.25rem;
 }
@@ -684,6 +679,11 @@ button.button:focus-visible {
 
 .org-progress .pct {
   margin-bottom: 1rem;
+}
+
+.funded-note {
+  color: var(--teal-dark);
+  font-weight: 700;
 }
 
 /* Partners without a fundraiser */
