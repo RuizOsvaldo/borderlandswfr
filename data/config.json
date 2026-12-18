@@ -9,7 +9,7 @@
   ],
   "heroPhoto": "assets/photos/hero.jpg",
   "csvUrl": "data/fundraising.csv",
-  "totalGoal": 38800,
+  "totalGoal": 39300,
   "seatCost": {
     "recertification": 446.48,
     "newCertification": 867.76
@@ -18,7 +18,7 @@
   "enrollment": [
     { "organization": "No More Deaths Tucson", "new": 11, "recert": 5 },
     { "organization": "No More Deaths Phoenix", "new": 0, "recert": 4 },
-    { "organization": "Borderlands Relief Collective", "new": 3, "recert": 10 },
+    { "organization": "Borderlands Relief Collective", "new": 3, "recert": 11 },
     { "organization": "Border Angels", "new": 5, "recert": 5 },
     { "organization": "Ajo Samaritans", "new": 2, "recert": 1 },
     { "organization": "Solidarity Field School", "new": 8, "recert": 0 },

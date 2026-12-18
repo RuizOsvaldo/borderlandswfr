@@ -22,7 +22,7 @@ The committee's budget sheet stays private. When its numbers change, copy them i
 **The combined total at the top** works like this:
 
 - The amount raised is the **Raised** value in the row named **Total**.
-- The goal is `totalGoal` in `data/config.json` (currently 38,800). Change it there. Keep it equal to the sum of the **Goal** column and the **Total** row's Goal. The description at the top shows it too.
+- The goal is `totalGoal` in `data/config.json` (currently 39,300). Change it there. Keep it equal to the sum of the **Goal** column and the **Total** row's Goal. The description at the top shows it too.
 - The volunteer count is the sum of `enrollment` in `data/config.json`.
 - The organization count is the number of organizations in `data/orgs.json`, which is the same list shown under "Coalition organizations".
 
